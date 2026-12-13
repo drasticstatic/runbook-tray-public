@@ -1,0 +1,58 @@
+{
+  "comment": "A config to start from. Copy it somewhere only you can write, change the paths, then: python3 runbook-tray.py doctor --config YOUR-COPY.json",
+  "name": "Runbook",
+  "path": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+  "status": {
+    "comment": "Your status command: it prints the JSON described at the top of runbook-tray.py. The tray runs it every minute.",
+    "command": ["/opt/homebrew/bin/python3", "-I", "~/runbook-tray/core/status.example.py", "local.example.nightly=Nightly backup"],
+    "timeout_seconds": 30
+  },
+  "machine": {
+    "comment": "This Mac's own section: memory, swap, processor and disk, the last hour of memory, and the apps holding the most memory. Leave the whole block out to do without it.",
+    "processes": 8,
+    "processes_every_seconds": 300
+  },
+  "layout": "classic",
+  "left": {
+    "comment": "Read only when layout is \"wide\": two columns under one button. The left side's title and picture, the status groups that go on the left, and a command whose first line the button shows before the count. Change \"classic\" to \"wide\" to try it, and back to go back.",
+    "title": "Agent",
+    "symbol": "waveform.path.ecg",
+    "groups": ["Agent jobs"],
+    "status": {"command": ["/bin/sh", "~/path/to/agent-state.sh", "short"], "timeout_seconds": 10}
+  },
+  "groups": {
+    "Agent jobs": {
+      "comment": "Read only when layout is \"wide\" (menu.json version 3). symbol: this group's one row wears this picture, in the colour of its worst row. bar: the group gets its own part of the menu-bar button, with its own count. Beside \"status\" in \"left\", a \"feed\": {\"command\": [...]} may print one JSON object instead of one line: the button's text, lines to read, and what an entry asks or tells for now (CONTRACT.md).",
+      "symbol": "alarm",
+      "bar": true
+    }
+  },
+  "entries": [
+    {
+      "id": "daily-check",
+      "title": "Run the daily check",
+      "command": ["/bin/sh", "~/path/to/daily-check.sh"],
+      "timeout_seconds": 300,
+      "summary": "last-line"
+    },
+    {
+      "id": "agent-pause",
+      "title": "Pause the agent",
+      "comment": "side: left puts it in the left column of the wide menu. confirm: the tray asks first, and runs it only on yes.",
+      "side": "left",
+      "symbol": "pause.circle",
+      "command": ["/bin/sh", "~/path/to/agent-state.sh", "pause"],
+      "timeout_seconds": 30,
+      "summary": "first-line",
+      "confirm": {
+        "title": "Pause the agent?",
+        "lines": ["It stops one scheduled job; nothing else changes.", "A restart of the Mac turns it on again.", "To see its state first, copy this line into Terminal:"],
+        "copy": "sh ~/path/to/agent-state.sh status",
+        "button": "Pause"
+      }
+    },
+    {"id": "runbook", "title": "Open the runbook", "open": "~/path/to/RUNBOOK.md"},
+    {"id": "agent-log", "title": "Open the agent's log", "comment": "open_with: this entry's own opener. {date:%Y%m%d} is today as 20260131; {date} is 2026-01-31.", "open": "~/path/to/logs/runs_{date:%Y%m%d}.log", "open_with": ["/usr/bin/open", "-a", "Console"]},
+    {"id": "todays-note", "title": "Open today's note", "open": "~/path/to/notes/{date}.md"}
+  ]
+}

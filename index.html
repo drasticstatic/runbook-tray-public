@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Runbook Tray: a small item in your Mac's menu bar that shows the checks you choose and keeps a few of your own buttons one click away. No account, nothing sent anywhere.">
+<title>Runbook Tray · your own checks, in your Mac's menu bar</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23800020'/%3E%3Cg fill='%23fbeef1'%3E%3Ccircle cx='9' cy='9.5' r='2.4'/%3E%3Crect x='13' y='8' width='12' height='3' rx='1.5'/%3E%3Ccircle cx='9' cy='16' r='2.4'/%3E%3Crect x='13' y='14.5' width='9' height='3' rx='1.5'/%3E%3Ccircle cx='9' cy='22.5' r='2.4'/%3E%3Crect x='13' y='21' width='6' height='3' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light dark;
+    --ground: #fbf8f9; --card: #ffffff; --ink: #1a1a2e; --dim: #555a6e; --rule: #e6dde0;
+    --accent: #800020; --accent-ink: #ffffff; --wash: #f5e9ec;
+    --bar: #ece7e9; --menu: #ffffff; --menu-edge: #d9d2d5; --menu-ink: #1d1d22; --menu-dim: #6b6f7c;
+    --good: #1f8f5a; --note: #8a8f9c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #15152a; --card: #1d1e36; --ink: #f4eef0; --dim: #a9aec0; --rule: #2c2d4a;
+      --accent: #e47d96; --accent-ink: #15152a; --wash: #2a1f33;
+      --bar: #23243d; --menu: #24253a; --menu-edge: #3a3b58; --menu-ink: #eceaf0; --menu-dim: #a3a7b8;
+      --good: #43c584; --note: #8d93a5;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--ground); }
+  body {
+    margin: 0; background: var(--ground); color: var(--ink);
+    font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  a { color: var(--accent); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+  a:hover { text-decoration-thickness: 2px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+  .bar {
+    height: 28px; background: var(--bar); border-bottom: 1px solid var(--rule);
+    display: flex; justify-content: flex-end; align-items: center; gap: 14px; padding: 0 18px;
+  }
+  .bar i { display: block; height: 9px; border-radius: 3px; background: var(--dim); opacity: 0.35; }
+  .bar .lit { width: 40px; height: 20px; border-radius: 5px; background: var(--accent); opacity: 1; position: relative; }
+  .bar .lit::before, .bar .lit::after {
+    content: ""; position: absolute; left: 9px; height: 2.5px; border-radius: 2px; background: var(--accent-ink);
+  }
+  .bar .lit::before { top: 6px; width: 20px; box-shadow: 0 4px 0 -0.2px var(--accent-ink); }
+  .bar .lit::after { top: 14px; width: 12px; }
+
+  main { max-width: 46rem; margin: 0 auto; padding: 3rem 1.25rem 2rem; }
+  .kicker { margin: 0 0 0.6rem; font-size: 0.8rem; font-weight: 650; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
+  h1 { margin: 0; font-size: clamp(2.3rem, 7vw, 3.4rem); line-height: 1.05; letter-spacing: -0.02em; }
+  .lede { margin: 0.8rem 0 2rem; font-size: 1.2rem; color: var(--dim); max-width: 34rem; }
+  h2 { margin: 2.6rem 0 0.9rem; font-size: 0.8rem; font-weight: 650; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
+
+  ol.five { margin: 0; padding: 0; list-style: none; counter-reset: line; border-top: 1px solid var(--rule); }
+  ol.five li {
+    counter-increment: line; display: grid; grid-template-columns: 2rem 1fr; gap: 0.4rem;
+    padding: 0.75rem 0; border-bottom: 1px solid var(--rule);
+  }
+  ol.five li::before { content: counter(line); color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  .promise {
+    margin: 1.6rem 0 0; padding: 0.9rem 1.1rem; border-left: 3px solid var(--accent);
+    background: var(--wash); border-radius: 0 8px 8px 0; font-weight: 600;
+  }
+
+  ul.go { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.7rem; }
+  ul.go li { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 0.95rem 1.1rem; }
+  ul.go .what { display: block; font-size: 0.78rem; font-weight: 650; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); margin-bottom: 0.15rem; }
+  ul.go a { font-weight: 650; font-size: 1.08rem; }
+  ul.go .then { display: block; color: var(--dim); font-size: 0.95rem; margin-top: 0.2rem; }
+  .url { overflow-wrap: anywhere; }
+
+  figure { margin: 0; }
+  .menu {
+    max-width: 23rem; background: var(--menu); color: var(--menu-ink); border: 1px solid var(--menu-edge);
+    border-radius: 11px; padding: 0.45rem 0; font-size: 0.93rem; line-height: 1.35;
+    box-shadow: 0 10px 30px -12px rgba(26, 26, 46, 0.35);
+  }
+  .menu p { margin: 0; padding: 0.32rem 0.9rem; display: flex; align-items: baseline; gap: 0.55rem; flex-wrap: wrap; }
+  .menu .head { font-weight: 650; }
+  .menu .group { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; color: var(--menu-dim); padding-top: 0.55rem; }
+  .menu .sub { color: var(--menu-dim); }
+  .menu hr { border: 0; border-top: 1px solid var(--menu-edge); margin: 0.35rem 0.9rem; }
+  .mark { flex: none; width: 1.05rem; text-align: center; font-weight: 700; }
+  .mark.good { color: var(--good); }
+  .mark.note { color: var(--note); }
+  .mark.go { color: var(--menu-dim); }
+  figcaption { margin-top: 0.8rem; color: var(--dim); font-size: 0.92rem; max-width: 34rem; }
+
+  dl.need { margin: 0; display: grid; grid-template-columns: minmax(6.5rem, 9rem) 1fr; border-top: 1px solid var(--rule); }
+  dl.need dt, dl.need dd { margin: 0; padding: 0.6rem 0; border-bottom: 1px solid var(--rule); }
+  dl.need dt { font-weight: 650; padding-right: 1rem; }
+  dl.need dd { color: var(--dim); }
+  code { font: 0.88em/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--wash); padding: 0.08em 0.32em; border-radius: 4px; overflow-wrap: anywhere; }
+
+  footer { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; color: var(--dim); font-size: 0.88rem; border-top: 1px solid var(--rule); }
+  footer p { margin: 0.3rem 0; }
+
+  @media (max-width: 520px) {
+    main { padding-top: 2.2rem; }
+    body { font-size: 16px; }
+    dl.need { grid-template-columns: 1fr; }
+    dl.need dt { border-bottom: 0; padding-bottom: 0; }
+    dl.need dd { padding-top: 0.15rem; }
+  }
+</style>
+</head>
+<body>
+<div class="bar" aria-hidden="true"><i style="width:22px"></i><i style="width:14px"></i><span class="lit"></span><i style="width:58px"></i></div>
+
+<main>
+  <p class="kicker">drasticstatic · version 0.5.0 · MIT</p>
+  <h1>Runbook Tray</h1>
+  <p class="lede">Your own checks and buttons, one glance away in your Mac's menu bar.</p>
+
+  <h2 id="what">What it is, in five lines</h2>
+  <ol class="five" aria-labelledby="what">
+    <li>A small item in your Mac's menu bar, at the top of the screen.</li>
+    <li>It runs checks that you choose, every minute, and shows what needs you: a green tick, an amber triangle or a red cross for each.</li>
+    <li>Under the checks it holds a few buttons that run a script of yours, or open a folder, a file or a web page.</li>
+    <li>You build it on your own Mac from its folder, with what macOS already has. Nothing is downloaded or installed.</li>
+    <li>It changes nothing by itself. It runs only what your config file names.</li>
+  </ol>
+  <p class="promise">It has no account, no sign-in and no server. It sends nothing anywhere.</p>
+
+  <h2 id="go">Where to go</h2>
+  <ul class="go" aria-labelledby="go">
+    <li><span class="what">Watch</span><a href="https://youtu.be/s1MCuE3hsw8">The author's screen recording</a><span class="then">On YouTube: <span class="url">youtu.be/s1MCuE3hsw8</span></span></li>
+    <li><span class="what">Read</span><a href="https://github.com/drasticstatic/runbook-tray-public/blob/main/walkthroughs/GETTING-STARTED.md">Getting started</a><span class="then">The friendly way in: a first tray in ten minutes, as text first, then built.</span></li>
+    <li><span class="what">Follow</span><a href="https://github.com/drasticstatic/runbook-tray-public/blob/main/walkthroughs/SOP-IT-100-install-the-runbook-tray.md">SOP-IT-100: install, check and remove it</a><span class="then">The same ground as numbered steps, each with what you should see, how to undo it, and what to do when one fails.</span></li>
+    <li><span class="what">Download</span><a href="https://github.com/drasticstatic/runbook-tray-public/releases/download/v0.5.0/runbook-tray-0.5.0.zip">runbook-tray-0.5.0.zip</a><span class="then">The whole public copy in one zip, with a <code>README-FIRST.txt</code>. Or see <a href="https://github.com/drasticstatic/runbook-tray-public/releases">every release</a>.</span></li>
+    <li><span class="what">Source</span><a href="https://github.com/drasticstatic/runbook-tray-public">drasticstatic/runbook-tray-public</a><span class="then">The repository: the core, the app's source, the contract, the examples.</span></li>
+  </ul>
+
+  <h2 id="first">The first tray, as its menu reads</h2>
+  <figure aria-labelledby="first">
+    <div class="menu" role="img" aria-label="A menu: All good, checked 08:30. Your Mac: free disk space, 998 GB free, a green tick; today, Sunday 13 December 2026, a green tick; a tip with a grey dash. Then three buttons: open the try-out folder, run the hello script, open Apple's Mac help.">
+      <p class="head"><span class="mark good">✓</span>All good <span class="sub">· checked 08:30</span></p>
+      <p class="group">YOUR MAC</p>
+      <p><span class="mark good">✓</span>Free disk space <span class="sub">· 998 GB free, 44% used</span></p>
+      <p><span class="mark good">✓</span>Today <span class="sub">· Sunday 13 December 2026</span></p>
+      <p><span class="mark note">–</span>Tip: after you edit the config, choose Refresh now</p>
+      <hr>
+      <p><span class="mark go">▸</span>Open the try-out folder</p>
+      <p><span class="mark go">▸</span>Run the hello script</p>
+      <p><span class="mark go">▸</span>Open Apple's Mac help</p>
+    </div>
+    <figcaption>The example the walkthrough builds, drawn here as text. Nothing in it belongs to anyone: the rows are your disk and today's date, the buttons open a folder, run a script that changes nothing, and open Apple's help page.</figcaption>
+  </figure>
+
+  <h2 id="need">What you need</h2>
+  <dl class="need" aria-labelledby="need">
+    <dt>A Mac</dt><dd>Tried on Apple silicon with macOS 15.4.1 only. No minimum version is known yet.</dd>
+    <dt>Python 3</dt><dd>One other than Apple's <code>/usr/bin/python3</code>, or named with <code>--python</code>. Only its standard library is used.</dd>
+    <dt>Terminal</dt><dd>A few lines typed one at a time. Xcode is not needed.</dd>
+    <dt>Ten minutes</dt><dd>To see the first tray as text; a minute more to build it and see it in the menu bar.</dd>
+  </dl>
+</main>
+
+<footer>
+  <p>Runbook Tray 0.5.0 · MIT · a public copy of drasticstatic's private repository.</p>
+  <p>This page has no script and asks for nothing from any other address. The app it describes is signed for the Mac that builds it, and is never copied to another.</p>
+</footer>
+</body>
+</html>

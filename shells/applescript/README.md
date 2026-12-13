@@ -1,0 +1,86 @@
+# The AppleScript shell
+
+`build.sh` joins `panel.applescript` to the end of `tray.applescript`, compiles it and signs the app for this Mac. The
+app is `~/Applications/Runbook Tray.app` unless `--out` or `--name` says otherwise; it reads its config at every refresh, so config changes need no rebuild. A change to
+`tray.applescript` needs one: quit the tray from its menu, then `sh build.sh --config FILE`, then `open -g` the app.
+
+**The wide layout** (`"layout": "wide"`, Dec 8, 2026). A menu has one column, so the two columns are one menu item whose
+view is built from plain controls (labels, buttons, pictures) laid out by hand. An entry is a button; a group is a
+button that opens its rows as a menu of their own once the tray's menu has closed. Below the board, *Every row, in one
+column* holds the classic menu, for the keyboard. If the board cannot be built, or is taller than the screen, the
+classic menu is drawn with a row that says why. The button shows the left side's text, a thin rule, the picture, then
+the count.
+
+**Asking first.** An entry with `confirm` is asked about before `act` runs, from the menu or the board: an alert with
+its lines, the yes word and Cancel, and its one line with a Copy button that does not close the alert.
+
+**Version 3** (Dec 11, 2026). The button is drawn in parts when `menu.json` carries `bar.segments`: each part's picture
+and its own count, a thin rule before the last part, and the last count as the button's own words. It is a template
+picture when no part has a colour. On the board every title is a label in the system's label colour, and one button
+with no title and no border lies over each whole row that can be chosen, so a click on the picture counts. An entry's
+title is semibold, a group ends in a chevron, a note is plain text. An entry with `notice` is told and never run. An
+entry with `offer` is asked about once for its key, after a render and never while the menu is open, with no answer
+on Return; the keys answered are kept in `offers.seen` in the tray's state folder. The shell refuses version 4 and up.
+
+**The panel** (`"board": "panel"`, Dec 12, 2026). `panel.applescript` is joined to the end of `tray.applescript` before
+the source is stamped (`build.sh` and the self-test both do it). With `"board": "panel"` in a wide config the panel has
+the menu-bar button: a click opens the board in a panel that stays up, a right click opens the one-column menu.
+
+- **Colours by category.** A row that can be chosen is lit under the pointer and under the keyboard's choice with a
+  wash and a ring: the left side (blue), the clocks (orange), the system's groups (aqua), this Mac (yellow), the actions
+  (magenta). The set is one checked for people who see colour differently, and colour is never the only sign: a row
+  that can be chosen also has its chevron or its heavier title, and the ring. A row that only tells is quiet text.
+- **Keys.** Up and Down move, Left and Right change column (in a card: back, and into a family), Return chooses,
+  Escape closes the card, then the board. A menu owns the keyboard; a panel does not, so each panel holds six buttons
+  one point square with key equivalents.
+- **Cards.** A group's rows, a question, a notice and an offer open in the centre of the screen, in the drawer's
+  colours, with the board still up. An offer waits for an answer and has none on Return.
+- **Each row of a group** (contract version 4). Where an entry serves a group's rows, the card gives each row two
+  buttons ("Traded today", "Another date"), asks first with the row's name and the day, and calls
+  `act ID --row NAME --date DAY`.
+- **What a row may carry.** A few words beside it, small, at its right end (when its market closes), and no buttons
+  at all where the entry is not offered (an account not opened yet). Both come from the entry's facts, through the
+  core. A long card gives each row's detail fewer lines (three, then two, then one) so that it fits the screen
+  without scrolling when it can; eighteen clocks fit a screen 1260 points tall with two lines each.
+- **Two orders.** A card whose rows say how many days are left ("trade by Mon Dec 14, 2 days left", "trade TODAY",
+  "missed") has one button, "Sort: soonest first" or "Sort: as laid out". As laid out is the order the check printed.
+  Soonest first puts the rows with no date last. The last one chosen is kept in `panel.order` in the state folder.
+- **Closing.** There is no event monitor (it would need a block). When a panel stops being the key window, a moment
+  later the tray looks at which window is key now: its own card, the board stays; its own board, the card closes;
+  anything else, both close. A click on the button within 0.3 s of that is left alone.
+- **The spike** (in the author's copy only; a public copy leaves it out). `sh shells/applescript/spike/run-spike.sh` builds and opens "Runbook Tray Spike": the same code on a
+  made-up config, with every step of the panel written to
+  `~/Library/Application Support/Runbook Tray Spike/tray.log`.
+
+The one word back is `"board": "menu"` in the config: no rebuild.
+
+**The picker** (contract version 5, Dec 12, 2026). An entry that carries `pick` ("I traded today") opens, when chosen
+on the board or in the one column while the panel has the button, a card of its group's rows: soonest first, each
+with its state picture and a tick (none on an account not opened yet), one line of detail a row. A click on a row, or
+Return on it, ticks it; the two buttons that ask are on only when something is ticked. "Traded today" or "Another
+date" asks first, under the names ticked and the day, with no answer on Return; Escape or Cancel goes back with the
+ticks kept. Yes calls `act ID --row A --row B --date DAY` once. One row ticked is asked with that row's own question.
+Where the panel does not have the button, the entry runs as before. The word back: `"pick": false` in the config.
+The shell draws version 5 and refuses version 6 and up.
+
+**The one-column clocks drawer.** The drawer titled "Inactivity clocks" (in the one column, and on a board drawn in
+the menu) lists its rows soonest first, always: missed, today, the fewest days left, no date last. The panel's card
+uses the same sort for its "Sort: soonest first". In files of version 3 and up its rows are off, so they do not light
+up, and keep their state's picture in colour (macOS fades the words of a row that is off, so a coloured letter would
+fade with them). Files of version 1 and 2 keep the coloured dot in the words, as before.
+
+**The size limit.** AppleScript refuses to compile a script past a certain size: `osacompile` says "storage error:
+Internal table overflow. (-2707)". It is about the whole script, not one handler. On Dec 12, 2026 it was measured on
+this Mac by compiling the joined source with more and more code added: `main` at `0ec0e56` compiled to 852 KB, and
+the compiler stopped between 948 and 950 KB. With the picker the joined source compiles to about 936 KB, so about
+13 KB is left, roughly 150 lines of code. The next feature of any size needs room first: for example the drawing
+test's handlers (`runDrawTest`, `dumpAll`, `dumpBoard`, `savePictures`, `panelDrawTest` and their helpers) moved into
+a file joined only for the self-test, and the self-test measured against the app's own source. To measure: compile
+`cat tray.applescript panel.applescript`, stamped, with `osacompile -o FILE.scpt` and look at the file's size.
+
+**The drawing test, with nothing on screen.** `osacompile -o tray.scpt STAMPED.applescript` then
+`osascript tray.scpt --drawtest FOLDER REPORT`: every `menu.json` in the folder is built with no menu-bar item and no
+window, every entry and board button is chosen as a click would (nothing runs, no question shows), and pictures of the
+button and the board are saved beside the report. The core's self-test runs it on macOS; `RUNBOOK_TRAY_KEEP=DIR` keeps
+the pictures. It is not the real menu: the menu's own chrome, its highlight, clicks inside the board and the alert are
+seen only in the app.

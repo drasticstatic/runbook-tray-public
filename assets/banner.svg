@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="Runbook Tray: a Mac menu bar with one item lit, and its menu opening beneath it, row by row: free disk space and today with green ticks, a grey note, then three buttons. Maroon on dark navy.">
+  <title>Runbook Tray: a menu bar item whose menu opens row by row, maroon on dark navy</title>
+  <defs>
+    <linearGradient id="ground" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a1a2e"/>
+      <stop offset="1" stop-color="#0f3460"/>
+    </linearGradient>
+    <radialGradient id="warm" cx="0.12" cy="1" r="0.75">
+      <stop offset="0" stop-color="#800020" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#800020" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .ink { fill: #fbeef1; }
+    .dim { fill: #fbeef1; fill-opacity: 0.62; }
+    .faint { fill: #fbeef1; fill-opacity: 0.38; }
+    .good { fill: #3fb37f; }
+    .note { fill: #8a93a6; }
+    .chev { fill: none; stroke: #fbeef1; stroke-opacity: 0.7; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .tick { fill: none; stroke: #0f1428; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    @media (prefers-reduced-motion: no-preference) {
+      .menu { animation: drop 0.5s ease-out 0.3s both; }
+      .row { animation: arrive 0.45s ease-out both; }
+      .r1 { animation-delay: 0.7s; } .r2 { animation-delay: 0.95s; } .r3 { animation-delay: 1.2s; }
+      .r4 { animation-delay: 1.45s; } .r5 { animation-delay: 1.7s; } .r6 { animation-delay: 1.95s; }
+      .r7 { animation-delay: 2.2s; } .r8 { animation-delay: 2.45s; }
+      .lit { animation: breathe 3.2s steps(16) 3s 2; }
+    }
+    @keyframes drop { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+    @keyframes arrive { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+  </style>
+
+  <rect width="1280" height="320" fill="url(#ground)"/>
+  <rect width="1280" height="320" fill="url(#warm)"/>
+
+  <!-- the menu bar, with a few quiet items and the tray's own, lit -->
+  <rect width="1280" height="30" fill="#fbeef1" fill-opacity="0.07"/>
+  <rect y="30" width="1280" height="1" fill="#fbeef1" fill-opacity="0.12"/>
+  <g class="faint">
+    <rect x="1120" y="10" width="22" height="10" rx="3"/>
+    <rect x="1156" y="10" width="14" height="10" rx="3"/>
+    <rect x="1184" y="10" width="60" height="10" rx="3"/>
+  </g>
+  <g class="lit">
+    <rect x="1048" y="4" width="56" height="22" rx="5" fill="#800020"/>
+    <circle cx="1062" cy="15" r="2.2" class="ink"/><rect x="1068" y="13.6" width="14" height="2.8" rx="1.4" class="ink"/>
+    <circle cx="1062" cy="9.6" r="2.2" class="ink"/><rect x="1068" y="8.2" width="20" height="2.8" rx="1.4" class="ink"/>
+    <circle cx="1062" cy="20.4" r="2.2" class="ink"/><rect x="1068" y="19" width="10" height="2.8" rx="1.4" class="ink"/>
+  </g>
+
+  <!-- the words: they hold still -->
+  <text x="72" y="118" class="dim" font-size="15" font-weight="600" letter-spacing="2.4">DRASTICSTATIC · FOR ANY MAC</text>
+  <text x="70" y="182" class="ink" font-size="66" font-weight="700" letter-spacing="-1">Runbook Tray</text>
+  <text x="72" y="226" class="dim" font-size="23">Your own checks and buttons, one glance away in the menu bar.</text>
+  <text x="72" y="260" class="faint" font-size="18">No account. No server. Nothing sent anywhere.</text>
+
+  <!-- its menu: the first tray, which holds nothing of anyone's -->
+  <g class="menu">
+    <rect x="828" y="38" width="372" height="262" rx="12" fill="#0f1428" fill-opacity="0.94"/>
+    <rect x="828.5" y="38.5" width="371" height="261" rx="11.5" fill="none" stroke="#fbeef1" stroke-opacity="0.16"/>
+
+    <g class="row r1">
+      <circle cx="854" cy="66" r="8" class="good"/><path class="tick" d="M850.2 66.2l2.6 2.6 5-5.2"/>
+      <text x="872" y="71" class="ink" font-size="15" font-weight="600">All good</text>
+      <text x="946" y="71" class="faint" font-size="14">· checked 08:30</text>
+    </g>
+    <text x="854" y="100" class="faint row r2" font-size="11.5" font-weight="700" letter-spacing="1.6">YOUR MAC</text>
+    <g class="row r3">
+      <circle cx="854" cy="122" r="7" class="good"/><path class="tick" d="M850.8 122.2l2.2 2.2 4.2-4.4"/>
+      <text x="872" y="127" class="ink" font-size="14.5">Free disk space</text>
+      <text x="992" y="127" class="faint" font-size="13.5">· 998 GB free</text>
+    </g>
+    <g class="row r4">
+      <circle cx="854" cy="148" r="7" class="good"/><path class="tick" d="M850.8 148.2l2.2 2.2 4.2-4.4"/>
+      <text x="872" y="153" class="ink" font-size="14.5">Today</text>
+      <text x="916" y="153" class="faint" font-size="13.5">· Sunday 13 December</text>
+    </g>
+    <g class="row r5">
+      <rect x="848" y="172.6" width="12" height="2.8" rx="1.4" class="note"/>
+      <text x="872" y="179" class="dim" font-size="14.5">Tip: a grey dash is a note, never counted</text>
+    </g>
+    <rect x="846" y="196" width="336" height="1" fill="#fbeef1" fill-opacity="0.14" class="row r6"/>
+    <g class="row r6">
+      <path class="chev" d="M851 214l5 5-5 5"/>
+      <text x="872" y="224" class="ink" font-size="14.5">Open the try-out folder</text>
+    </g>
+    <g class="row r7">
+      <path class="chev" d="M851 240l5 5-5 5"/>
+      <text x="872" y="250" class="ink" font-size="14.5">Run the hello script</text>
+    </g>
+    <g class="row r8">
+      <path class="chev" d="M851 266l5 5-5 5"/>
+      <text x="872" y="276" class="ink" font-size="14.5">Open Apple's Mac help</text>
+    </g>
+  </g>
+</svg>

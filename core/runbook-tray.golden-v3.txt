@@ -1,0 +1,12 @@
+324c6fe616698f799202d1d394b563b293ae5cf4213cc51d898fa8c9d263d9a8  v3 the button in parts, all good, a notice: menu.json (version 3)
+f4f542d610e8cc21d39e1092bc535fd8d72853efb87d1731429692f28cc3c5e0  v3 the button in parts, all good, a notice: --print
+2fd9ad9dd1076c4764acb983f1e07f3c0a245ef4796430c4078887026a3e74e5  v3 paused: notes, a notice, an offer, this Mac under pressure: menu.json (version 3)
+2633f29831e19445b73cd2be6c10a931890daf28b065c5d02762a27ce990c627  v3 paused: notes, a notice, an offer, this Mac under pressure: --print
+416ceda0b6fff9160d05d16e298e8b72603ebfba18d970b150c7560317da6310  v3 a feed that cannot be read: menu.json (version 3)
+f2561fcb000fc674a6c15eef3b789c95a2194ec3a0404a3722667cb850fd7824  v3 a feed that cannot be read: --print
+9fd8ef121f9b3e0b3809960df5ff1f2f79e558f9a331d4793dabb9b274537cbe  v3 the check did not run: menu.json (version 3)
+bc186974d9409f9dca48e57c43c674eb188769bfc04d2e1184bc06e35b171e4c  v3 the check did not run: --print
+67e31b8f697baadae026e956c88cff90f2ed5fbf0bf2ee86a69951557da57ef0  v3 the board in a panel: menu.json (version 3)
+c581384a98a79d05613fea20faf101d5c30b8de36b75b967c1a800666da103ef  v3 the board in a panel: --print
+a9baec9199978b86a1eb38666952391fdfc278a1bdf3805946e64cc834a46a39  v3 a group with its own part and no feed: menu.json (version 3)
+17db780915310665c14da73ff13658d09efc8f9b3e670aad6d29ff16f47dedde  v3 a group with its own part and no feed: --print

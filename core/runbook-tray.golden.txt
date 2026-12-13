@@ -1,0 +1,36 @@
+6d8e9dab8d4e843b885f619c844cf097ccdbc9eeb5a819b7e1b9c69e08bcff9a  v1 classic, all good, six entries: menu.json (version 1)
+32540b2c061f36cce0cac0c60ed2f8d072a550db313157657c44f2302e3e12c2  v1 classic, all good, six entries: --print
+f9d2dcd764b9da1536cd2728da3b79abffb4abf31de3f54830c3c9c8b997472b  v1 classic, trouble, rows with no group: menu.json (version 1)
+4c4dccc988f3d36686dcf5c5c75b6e27b12fa5c89ee61d23d492d70829f67e62  v1 classic, trouble, rows with no group: --print
+d82cd52b8a217800f85ba214841e495b494423da6bfbded5231f6b0417fca3da  v1 classic, the check did not run: menu.json (version 1)
+a143156a5b766ee26d965bc39210035c6eba4d6f4499f3b89bceeab680f3197b  v1 classic, the check did not run: --print
+59ce7904e2eef4d14f489d17b36ca88da37c6927afd6e38fb9b03937561556c1  v1 classic, what the entries left behind: menu.json (version 1)
+ca117a17e81a5d95be70c93c7db11483fe821265bc2ea37338b3d258cef21a41  v1 classic, what the entries left behind: --print
+511acb52aac77af0087243752395b6c46084435f6e52b6c3f0296d9cfb8bded9  v1 classic, this Mac under pressure: menu.json (version 1)
+35840c2242d90d53b99a0f9a9f1d4c656895c283a0d62223fb23655549c300fb  v1 classic, this Mac under pressure: --print
+07f62b38609e635d177d00588c9abd68595d09fd1bfda81c74fd46e09a3fc4d4  v1 classic, this Mac calm: menu.json (version 1)
+fdaad23b4a12f8324ca98e22a8bd4e3b4b1aedfc90a6f1158d16eb230826b5d7  v1 classic, this Mac calm: --print
+224d2d6ac3977c43845fdad0f1c4a6a37a270b95a764f90feb7bfe8eb8ff1507  v1 folded group: menu.json (version 1)
+633746fce572c502ed650a209c2c78d860b593d477499f5b199db04657a3cee7  v1 folded group: --print
+cce06ca3f3866047bedf5d42f8f9a5607881e9a7b8489cab8bc6f50464cc6301  v1 folded group with families: menu.json (version 1)
+8083de6106f7b8dec87b1fbe9a28badcd59908167f74ab88500472428968c8f1  v1 folded group with families: --print
+9cccbb9974431026891d7c81714c51b6263867157776ca211d96b75c56265a07  v2 classic, an entry that asks first: menu.json (version 2)
+e5b4606ce45b42c0a090df0391a11531debf1c71fa51aa1adfa44ff8ef5d970f  v2 classic, an entry that asks first: --print
+58edd4d5e5e4ab02feaf06389bc864529843a526253e1526c7636674ae4d4519  v2 wide, all good: menu.json (version 2)
+200a4de458fe2a5325a6a7c880733fc5b9650b1ee2487e69bd291fbfd3363623  v2 wide, all good: --print
+27302e5fe9f553dd1e6964a936a8f211942a20a454c4098c0ef37e08098e48e2  v2 wide, trouble, this Mac under pressure: menu.json (version 2)
+f94e672bfdd41069ba1c606fe33b84491a6c9e98c5a0503a389ddbbf9e80e082  v2 wide, trouble, this Mac under pressure: --print
+a21ccb5bdcb0ecda336be75551678f00d52013ff92dc93c91004b3d52eeb9ef0  v2 wide, families, what the entries left behind: menu.json (version 2)
+2502a48db6e22bf5b06db340c99cdb5f12f9178986fe7f27499362b68e4d7efd  v2 wide, families, what the entries left behind: --print
+a5537456d0d66c484545a9aa9167f2c62eb9fa591cfb2436f78b74042396f110  v2 wide, the left side's command printed nothing: menu.json (version 2)
+425cc6ad6e7d25973e704bfed03709fba0c540cce04b4e7fb7b4b8e1e2844094  v2 wide, the left side's command printed nothing: --print
+8f323fdb57c00c04e755ffec23e57593082f1a5b32529e540074c6940f2e9cd2  v2 wide, the check did not run: menu.json (version 2)
+14b952dd158ec36a921190158db75fc087fdb932a72fc840fd32deae7329ab3e  v2 wide, the check did not run: --print
+e6d86ee20379dd2a7b2044f5fb3394ce2aac7c229e96d976cb5c19d9b3cbdf5e  v2 wide, a left side with no command: menu.json (version 2)
+b584d2ad96b2aff17d36d142166a26eded807bae487be6ef874f32f4843e271a  v2 wide, a left side with no command: --print
+b7034117a700bc720a1d63f2a598a702d35d9ed41bb9e782d2580449505f97db  v2 wide, no left side at all: menu.json (version 2)
+bb96f18c326f06a91e81c2913146571b1534fbe32b9d1174d6a26daa430b3472  v2 wide, no left side at all: --print
+4467b088d9c39ebf0793a97eda0fff1e99c0760913bff94ad42e03119f3c587a  v2 classic again, the left side unread: menu.json (version 2)
+d5dacd01a4970f3851f7b5bb890cfdb2031658051431b0851157a1840f5b3226  v2 classic again, the left side unread: --print
+25e0090f12cbe6a2fd4190c762e01afdd1c2ab1b447b35be632d5bf3496b7978  v1 a config with a problem: menu.json (version 1)
+4d81689c6901e4ac5ffc1a92045ec52aa31b867888b38df2c6c3d3ac83f9bacf  v1 a config with a problem: --print

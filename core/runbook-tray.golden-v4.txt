@@ -1,0 +1,8 @@
+dd90dde8891197e2e19d0eec84901e3ebe6146f5d759474b6b0142821efeb22a  v4 a stamp on each row, with facts: menu.json (version 4)
+18f7a4c3073d7e8f618f7a874dd2e89208913ee3c073ccbc2b8ea8f2c57717fb  v4 a stamp on each row, with facts: --print
+c4e44b249a1dbe8403b0cdf26824fa9c153b9e711485cd49ab7107e4104d34ba  v4 a stamp on each row, no facts printed: menu.json (version 4)
+eda909029fd0e5b619dc485d78398240f6e772aaccf03cb388b9e89ea97fbdc2  v4 a stamp on each row, no facts printed: --print
+4107461be8e57b3b53f0ee4f106175fad53fb05d3923278ba9b2bc0eea73df5b  v4 a stamp on each row, the group not printed: menu.json (version 3)
+c56d3a07f7f3d2bda4ef85061d3e32149d08585863269255c5be2a5eaf572365  v4 a stamp on each row, the group not printed: --print
+f995ad3845ef2458d459630d5cc2f21f6db44d0f0eb97f877f7df5e142f77ee8  v4 the shortest each, no question: menu.json (version 4)
+9c5a03a7b2c425d8e0e5ceea0b795205c422fd4169f17e4a306c562be9d4a13f  v4 the shortest each, no question: --print

@@ -1,0 +1,13 @@
+{
+  "comment": "The first tray: nothing of anyone's in it. The walkthrough copies this and the two scripts beside it into ~/Runbook-Tray-Try/ . Paths that start with ~/ are your home folder.",
+  "name": "My first tray",
+  "status": {
+    "command": ["/bin/sh", "~/Runbook-Tray-Try/first-tray-status.sh"],
+    "timeout_seconds": 20
+  },
+  "entries": [
+    {"id": "open-folder", "title": "Open the try-out folder", "open": "~/Runbook-Tray-Try"},
+    {"id": "say-hello", "title": "Run the hello script", "command": ["/bin/sh", "~/Runbook-Tray-Try/first-tray-hello.sh"], "timeout_seconds": 30, "summary": "last-line"},
+    {"id": "open-help", "title": "Open Apple's Mac help", "open": "https://support.apple.com/guide/mac-help/welcome/mac"}
+  ]
+}
