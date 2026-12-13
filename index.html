@@ -79,7 +79,7 @@
     border-radius: 11px; padding: 0.45rem 0; font-size: 0.93rem; line-height: 1.35;
     box-shadow: 0 10px 30px -12px rgba(26, 26, 46, 0.35);
   }
-  .menu p { margin: 0; padding: 0.32rem 0.9rem; display: flex; align-items: baseline; gap: 0.55rem; flex-wrap: wrap; }
+  .menu p { margin: 0; padding: 0.32rem 0.9rem; display: grid; grid-template-columns: 1.05rem 1fr; gap: 0.55rem; align-items: baseline; }
   .menu .head { font-weight: 650; }
   .menu .group { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; color: var(--menu-dim); padding-top: 0.55rem; }
   .menu .sub { color: var(--menu-dim); }
@@ -138,15 +138,15 @@
   <h2 id="first">The first tray, as its menu reads</h2>
   <figure aria-labelledby="first">
     <div class="menu" role="img" aria-label="A menu: All good, checked 08:30. Your Mac: free disk space, 998 GB free, a green tick; today, Sunday 13 December 2026, a green tick; a tip with a grey dash. Then three buttons: open the try-out folder, run the hello script, open Apple's Mac help.">
-      <p class="head"><span class="mark good">✓</span>All good <span class="sub">· checked 08:30</span></p>
-      <p class="group">YOUR MAC</p>
-      <p><span class="mark good">✓</span>Free disk space <span class="sub">· 998 GB free, 44% used</span></p>
-      <p><span class="mark good">✓</span>Today <span class="sub">· Sunday 13 December 2026</span></p>
-      <p><span class="mark note">–</span>Tip: after you edit the config, choose Refresh now</p>
+      <p class="head"><span class="mark good">✓</span><span>All good <span class="sub">· checked 08:30</span></span></p>
+      <p class="group"><span class="mark"></span><span>YOUR MAC</span></p>
+      <p><span class="mark good">✓</span><span>Free disk space <span class="sub">· 998 GB free, 44% used</span></span></p>
+      <p><span class="mark good">✓</span><span>Today <span class="sub">· Sunday 13 December 2026</span></span></p>
+      <p><span class="mark note">–</span><span>Tip: after you edit the config, choose Refresh now</span></p>
       <hr>
-      <p><span class="mark go">▸</span>Open the try-out folder</p>
-      <p><span class="mark go">▸</span>Run the hello script</p>
-      <p><span class="mark go">▸</span>Open Apple's Mac help</p>
+      <p><span class="mark go">▸</span><span>Open the try-out folder</span></p>
+      <p><span class="mark go">▸</span><span>Run the hello script</span></p>
+      <p><span class="mark go">▸</span><span>Open Apple's Mac help</span></p>
     </div>
     <figcaption>The example the walkthrough builds, drawn here as text. Nothing in it belongs to anyone: the rows are your disk and today's date, the buttons open a folder, run a script that changes nothing, and open Apple's help page.</figcaption>
   </figure>

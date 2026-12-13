@@ -37,8 +37,9 @@ in Terminal.
 `python3`, `cd`, `mkdir`, `cp`, `mv` or `open` are typed there, one at a time. Press Return after each.
 
 **What was run for this walkthrough.** The doctor, `render --print`, one `act` and `build.sh --print`, on macOS
-15.4.1, with a made-up home folder so nothing real was touched. **Not run:** the build itself, the app on screen, and
-the self-test. Those parts come from the build script's own words and the READMEs, and say so.
+15.4.1, with a made-up home folder so nothing real was touched. **Not run:** the build itself and the app on screen; those
+parts come from the build script's own words and the READMEs, and say so. The self-test was run later (Dec 13; see
+the end of this page).
 
 ## A first tray in ten minutes
 
@@ -347,8 +348,9 @@ The core's own proof, which needs nothing of yours (it uses a made-up home and a
 sh core/runbook-tray.selftest.sh
 ```
 
-The changelog says it holds 738 checks as of this version. On a Mac it also compiles the app's source and runs a
-drawing test with nothing on screen. It was not run for this walkthrough.
+On a Mac it also compiles the app's source and runs a drawing test with nothing on screen, and takes a few minutes.
+In the author's copy, which also checks the scripts of the author's own setup, it ran 740 checks; in a public copy,
+which leaves those out and says so in one line, it ran 562. Both passed, on Dec 13, 2026, on macOS 15.4.1.
 
 ## Glossary
 

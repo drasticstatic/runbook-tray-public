@@ -105,8 +105,9 @@ Type each line in Terminal and press Return. After each step, compare with *You 
    *You should see:* `say-hello: exit 0 · It ran at HH:MM:SS and changed nothing.`
 8. (Skip if you like.) The tray's own proof, with a made-up home in a temporary folder:
    `sh core/runbook-tray.selftest.sh | tail -2`
-   *You should see:* a note that the author's own scripts are not in this copy, and last `N passed, 0 failed`. It
-   compiles the app's source to check it and draws every test menu with nothing on screen. It takes a few minutes.
+   *You should see:* a note that the author's own scripts are not in this copy, and last `562 passed, 0 failed` (for
+   version 0.5.0). It compiles the app's source to check it and draws every test menu with nothing on screen. It takes
+   a few minutes.
 9. Ask the build what it would do, writing nothing:
    `sh shells/applescript/build.sh --config ~/Runbook-Tray-Try/first-tray.config.json --print`
    *You should see:* the doctor's lines again, then `app`, `python`, `helper`, `state` and `checks every 60 s`, and
