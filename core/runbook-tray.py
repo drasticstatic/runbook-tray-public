@@ -106,7 +106,7 @@ import time
 
 # The tray's version (Dec 13, 2026: the first public copy). The minor number follows menu.json's newest contract
 # version (CONTRACT.md); the last number counts changes that leave the contract alone. core/CHANGELOG.md says why.
-VERSION = "0.5.0"
+VERSION = "0.5.1"
 
 STATES = ("good", "look", "bad", "off", "unknown")
 # state -> (SF Symbol, tint, mark used where a symbol cannot be drawn). Shape and colour both carry the state.

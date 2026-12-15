@@ -9,7 +9,7 @@
 
 *A small item in your Mac's menu bar that shows the checks you choose, and keeps a few of your own buttons one click away.*
 
-![Version](https://img.shields.io/badge/Version-0.5.0-800020?style=flat-square)
+![Version](https://img.shields.io/badge/Version-0.5.1-800020?style=flat-square)
 ![Platform](https://img.shields.io/badge/macOS-menu_bar-5c1a2b?style=flat-square)
 [![Licence: MIT](https://img.shields.io/badge/Licence-MIT-1a1a2e?style=flat-square)](./LICENSE)
 ![Account](https://img.shields.io/badge/Account-none-1a1a2e?style=flat-square)
@@ -25,13 +25,13 @@
 2. <img src="assets/icons/shield-check.svg" width="16" height="16" alt=""> **What it is not.** It has no account, no sign-in and no server, and it sends nothing anywhere. It changes nothing by itself: it runs only what your config file names.
 3. <img src="assets/icons/wrench.svg" width="16" height="16" alt=""> **How it is made.** You build it on your own Mac from this folder, with what macOS ships (AppleScript, `osacompile`, `codesign`) and Python 3's standard library. No Xcode, nothing downloaded, nothing installed.
 4. <img src="assets/icons/door-open.svg" width="16" height="16" alt=""> **Start here.** [`walkthroughs/GETTING-STARTED.md`](walkthroughs/GETTING-STARTED.md) gives you a first tray in ten minutes, as text first. [`SOP-IT-100`](walkthroughs/SOP-IT-100-install-the-runbook-tray.md) is the same ground as numbered steps you can check, undo and fix.
-5. <img src="assets/icons/eye.svg" width="16" height="16" alt=""> **See it first.** [A screen recording by the author](https://youtu.be/s1MCuE3hsw8) (YouTube), and [the project's page](https://drasticstatic.github.io/runbook-tray-public/).
+5. <img src="assets/icons/eye.svg" width="16" height="16" alt=""> **See it first.** [A screen recording by the author](https://youtu.be/s1MCuE3hsw8) (YouTube), [the project's page](https://drasticstatic.github.io/runbook-tray-public/), and [the drawer to try](shells/drawer/demo/index.html), the desktop app to come, with the first tray in it.
 
 ## <img src="assets/icons/list-checks.svg" width="24" height="24" alt=""> A first look, in four lines
 
 ```sh
 cd ~/runbook-tray                                    # wherever you put this folder; the app will remember it
-python3 -I core/runbook-tray.py --version            # runbook-tray 0.5.0
+python3 -I core/runbook-tray.py --version            # runbook-tray 0.5.1
 mkdir -p ~/Runbook-Tray-Try && cp examples/first-tray.* examples/first-tray-*.sh ~/Runbook-Tray-Try/
 python3 -I core/runbook-tray.py doctor --config ~/Runbook-Tray-Try/first-tray.config.json   # runs nothing; ends "the config is usable"
 ```
@@ -48,8 +48,9 @@ build would do, writing nothing. The walkthrough takes it from there.
 | [`shells/applescript/`](shells/applescript/) | The menu-bar app's source and `build.sh`, which compiles it and signs it for your Mac only |
 | [`examples/`](examples/) | The first tray (three small files, nothing of anyone's in them) and a fuller config |
 | [`CONTRACT.md`](CONTRACT.md) | `menu.json` and `act ID`: the one interface between the core and any app that draws it |
-| [`CHANGELOG.md`](CHANGELOG.md) | What changed, newest first |
-| [`index.html`](index.html), [`assets/`](assets/) | The project's page, the banner and the icons |
+| [`shells/drawer/`](shells/drawer/) | The drawer, a web page drawn from the same menu: what the desktop app will feel like. [`demo/`](shells/drawer/demo/index.html) has the first tray in it; it only reads |
+| [`CHANGELOG.md`](CHANGELOG.md) | Every version, newest first, back to the first design; each has a [release](https://github.com/drasticstatic/runbook-tray-public/releases) |
+| [`index.html`](index.html), [`assets/`](assets/) | The project's page, the banner, the icons and a still of the author's recording |
 
 ## <img src="assets/icons/lock.svg" width="24" height="24" alt=""> What it keeps to
 

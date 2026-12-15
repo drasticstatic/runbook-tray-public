@@ -13,10 +13,10 @@ tags: [runbook-tray, macos, menu-bar, install]
 
 ![SOP](https://img.shields.io/badge/SOP-IT--100-800020?style=flat-square)
 ![Status](https://img.shields.io/badge/Status-draft-5c1a2b?style=flat-square)
-![Changed](https://img.shields.io/badge/Changed-2026--12--13-1a1a2e?style=flat-square)
+![Changed](https://img.shields.io/badge/Changed-2026--12--14-1a1a2e?style=flat-square)
 ![For](https://img.shields.io/badge/For-Anyone_with_a_Mac-64748b?style=flat-square)
 
-**Department:** IT · **ID:** 100 · **Status:** draft · **Owner:** whoever uses the tray on that Mac · **Last changed:** 2026-12-13 · **For version:** 0.5.0
+**Department:** IT · **ID:** 100 · **Status:** draft · **Owner:** whoever uses the tray on that Mac · **Last changed:** 2026-12-14 · **For version:** 0.5.1
 
 > The friendly way in is [`GETTING-STARTED.md`](GETTING-STARTED.md): what the tray is, what each row means, how to
 > make it yours. This page is the same ground as steps you can check one by one, with how to undo them and what to do
@@ -80,7 +80,7 @@ Type each line in Terminal and press Return. After each step, compare with *You 
 1. Go to the folder: `cd ~/runbook-tray`
    *You should see:* no output, and the prompt now ends in `runbook-tray`.
 2. Ask the tray its version: `python3 -I core/runbook-tray.py --version`
-   *You should see:* `runbook-tray 0.5.0` (or the version the package's name carries).
+   *You should see:* `runbook-tray 0.5.1` (or the version the package's name carries).
 
 **Part B: the first tray, as text (nothing is built, nothing appears on screen)**
 
@@ -106,7 +106,7 @@ Type each line in Terminal and press Return. After each step, compare with *You 
 8. (Skip if you like.) The tray's own proof, with a made-up home in a temporary folder:
    `sh core/runbook-tray.selftest.sh | tail -2`
    *You should see:* a note that the author's own scripts are not in this copy, and last `562 passed, 0 failed` (for
-   version 0.5.0). It compiles the app's source to check it and draws every test menu with nothing on screen. It takes
+   version 0.5.1). It compiles the app's source to check it and draws every test menu with nothing on screen. It takes
    a few minutes.
 9. Ask the build what it would do, writing nothing:
    `sh shells/applescript/build.sh --config ~/Runbook-Tray-Try/first-tray.config.json --print`
@@ -192,4 +192,5 @@ you expected.
 
 | Date | Change | By |
 |---|---|---|
+| 2026-12-14 | For version 0.5.1: the version in steps 2 and 8. Nothing else in the steps changed | Claude Code, a helper, for the author |
 | 2026-12-13 | Drafted from `GETTING-STARTED.md` for version 0.5.0. Steps 1 to 6 and 9 were run in a public copy on macOS 15.4.1 with a made-up home folder; step 8 was run there too. Steps 7 and 10 to 14 come from the build script's own words and the walkthrough, and were not run for this page | Claude Code, a helper, for the author |

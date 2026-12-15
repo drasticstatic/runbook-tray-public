@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="A demo of the Runbook Tray's drawer, drawn from the first tray example. It reads only and runs nothing.">
+<title>Runbook: the drawer, a demo</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../drawer.css">
+</head>
+<body>
+<!-- The drawer (../drawer.js) with a fixed menu: menu.js beside this page, made by ../make-demo.py from
+     examples/first-tray.config.json. It works from a web address and from a folder opened as a file. -->
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand"><span class="logo" id="logo"></span><span class="brand-name" id="brandName">Runbook</span></div>
+    <div class="top-state" id="topState"></div>
+    <div class="top-right">
+      <span class="snap" id="snap"></span>
+      <button class="toggle" id="demoToggle" type="button" aria-pressed="false" title="Blur account names and file paths for screenshots">
+        <span class="ico" id="demoIcon"></span><span>Demo-safe</span><span class="switch"><i></i></span>
+      </button>
+    </div>
+  </header>
+  <nav class="rail" id="rail" role="tablist" aria-label="Sections"></nav>
+  <main class="stage" id="stage" role="tabpanel"></main>
+  <aside class="pane" id="pane" aria-live="polite"></aside>
+</div>
+<script src="menu.js"></script>
+<script src="../drawer.js"></script>
+</body>
+</html>

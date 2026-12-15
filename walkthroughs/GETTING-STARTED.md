@@ -1,7 +1,7 @@
 # Getting started with the Runbook Tray
 
 *A walkthrough for someone who has a Mac, has never seen this tray, and may not write code. Written Dec 12, 2026
-for version 0.5.0 of the tray (`python3 -I core/runbook-tray.py --version`).*
+for version 0.5.0 of the tray, and still true of 0.5.1 (`python3 -I core/runbook-tray.py --version`).*
 
 **The same ground as a procedure:** [`SOP-IT-100`](SOP-IT-100-install-the-runbook-tray.md) has numbered steps, each with
 what you should see, plus what "done" looks like, how to undo it and what to do when a step fails. This page is the
@@ -173,6 +173,9 @@ Then, if you used them: remove *Runbook Tray* from System Settings, General, Log
 the Bin; and last, move the `runbook-tray` folder itself. Nothing else was installed, so nothing else is left.
 
 ## The two layouts and the panel
+
+*To feel where this is going, open `shells/drawer/demo/index.html` in a browser: the drawer, a desktop app still to
+come, with this first tray in it. It only reads, and its buttons say what they would run.*
 
 The config says `"layout": "classic"` (the default) or `"layout": "wide"`.
 
