@@ -223,3 +223,8 @@ button.tl-row { cursor: pointer; } button.tl-row:hover { background: color-mix(i
 .pane .empty.demo-note strong { color: var(--ink); font-size: 15px; }
 .pane .empty.demo-note a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
 .pane .empty.demo-note a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+/* a phone: the columns may shrink, the top bar wraps, and the row of tabs scrolls inside itself rather than widening
+   the page (Dec 14, 2026: at 390 the page was 545 wide) */
+@media (max-width: 1100px) { .app > * { min-width: 0; } }
+@media (max-width: 600px) { .top { flex-wrap: wrap; gap: 10px 14px; } .top-right { flex-wrap: wrap; gap: 8px 12px; } .snap { flex-wrap: wrap; } }
