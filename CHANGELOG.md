@@ -27,7 +27,7 @@ public copy.
 | 0.5.0 and later | The source, at the tag `vX.Y.Z`, and a zip on that version's [release](https://github.com/drasticstatic/runbook-tray-public/releases) |
 | 0.0.1 to 0.4.0 | **Notes only.** Their source was never published in this repository, and will not be. Each one's tag holds a single file with its notes |
 
-## What the tray can do today (0.5.1)
+## What the tray can do today (0.5.2)
 
 - **One column** (`"layout": "classic"`, the default): an ordinary Mac menu with the result line, your groups and their
   rows, your entries, *Refresh now* and *Quit*.
@@ -39,10 +39,33 @@ public copy.
 - **An entry on each row of a group** (`each`) and **one card to tick several rows** (`pick`).
 - **This Mac's own section** (`"machine": true`): memory, swap, processor, disk, the last hour of memory.
 - **The drawer**, a web page drawn from the same `menu.json`, read only: [try it with the first tray](shells/drawer/demo/index.html).
+- **About and help…** in the menu: what each part means, the version, where the config and the docs are, and what the
+  tray writes on the disk.
+- **The demo tray** (`sh examples/demo/start-demo.sh`, or *Try the demo tray* in the help card): made-up rows and every
+  part of the panel, in an app and folders of its own.
 
 ---
 
-## v0.5.1 · 2026-12-14 · Current
+## v0.5.2 · 2026-12-17 · Current
+
+**A help card, a demo tray, room in the app's source, and a tray that stays small on any Mac.** The contract is still
+version 5: what is new sits beside `menu.json`, not in it.
+
+- **About and help…** in the menu: what the button's parts and the rows mean, the version and the contract version,
+  where your config and the docs are, and what the tray writes on your disk, with its caps. Its yes is *Try the demo
+  tray*. The helper writes its words into `about.json`, beside `menu.json`.
+- **The demo tray** (`examples/demo/`): made-up rows and every part of the panel (a group with its own part of the
+  button, rows to tick, a question, a notice, an offer, lines to read, a family), in an app, a state folder and a folder
+  of its own. It never touches your own tray. Start it from the package with `sh examples/demo/start-demo.sh`, or from
+  the help card.
+- **What the tray writes stays small:** the day files keep the newest 366, the log turns over at 256 KB, and the build
+  keeps five earlier apps. The README's *Footprint* has the numbers.
+- **Room in the app's source:** the self-test's and the drawing test's code (632 lines) moved into
+  `shells/applescript/selftest.applescript`, joined only for the tests. The app's script compiles to about 760 KB, far
+  from where the compiler stops (about 945 KB, measured); the build refuses past 900 KB and says why.
+- **Temp folders:** the build and `make-demo.py` remove theirs after a finished run, and say so.
+
+## v0.5.1 · 2026-12-14 · Published
 
 **A truer page, a drawer you can try, and every version written down.** Nothing in the tray's behaviour changed; the
 contract is still version 5.

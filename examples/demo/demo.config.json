@@ -1,0 +1,37 @@
+{
+  "comment": "The demo tray: every row is made up, every part of the panel is here, and it keeps to ~/Runbook-Tray-Demo and its own app and state folder. start-demo.sh copies this beside its scripts and builds 'Runbook Tray Demo'.",
+  "name": "Runbook Demo",
+  "status": {"command": ["/bin/sh", "~/Runbook-Tray-Demo/demo-status.sh"], "timeout_seconds": 20, "fold": ["Jobs"]},
+  "layout": "wide",
+  "board": "panel",
+  "left": {
+    "title": "Pretend job",
+    "symbol": "waveform.path.ecg",
+    "groups": ["Practice accounts"],
+    "feed": {"command": ["/bin/sh", "~/Runbook-Tray-Demo/demo-feed.sh"], "timeout_seconds": 10}
+  },
+  "groups": {
+    "Practice accounts": {"symbol": "alarm", "bar": true}
+  },
+  "entries": [
+    {"id": "pause", "title": "Pause the pretend job", "side": "left", "symbol": "pause.circle",
+     "command": ["/bin/sh", "~/Runbook-Tray-Demo/demo-job.sh", "pause"], "timeout_seconds": 20, "summary": "first-line",
+     "confirm": {"title": "Pause the pretend job?", "lines": ["It writes one word in ~/Runbook-Tray-Demo. Nothing else changes.", "To see its state first, copy this line into Terminal:"],
+                 "copy": "cat ~/Runbook-Tray-Demo/pretend-job.txt", "button": "Pause"}},
+    {"id": "resume", "title": "Resume the pretend job", "side": "left", "symbol": "play.circle",
+     "command": ["/bin/sh", "~/Runbook-Tray-Demo/demo-job.sh", "resume"], "timeout_seconds": 20, "summary": "first-line",
+     "confirm": {"title": "Resume the pretend job?", "lines": ["It writes one word in ~/Runbook-Tray-Demo."], "button": "Resume"}},
+    {"id": "used-today", "title": "I used an account today", "side": "left", "symbol": "checkmark.circle",
+     "command": ["/bin/sh", "~/Runbook-Tray-Demo/demo-job.sh", "stamp"], "timeout_seconds": 20, "summary": "last-line",
+     "each": {"group": "Practice accounts", "title": "Used today", "args": ["{row}", "{date}"],
+              "confirm": {"title": "Mark {row} as used on {date}?", "lines": ["It writes one line in ~/Runbook-Tray-Demo/practice-ledger.txt."], "button": "Mark it"},
+              "facts": {"command": ["/bin/sh", "~/Runbook-Tray-Demo/demo-facts.sh"]},
+              "pick": {"title": "Which accounts did you use?", "lines": ["Tick each, then choose the day."],
+                       "confirm": {"title": "Mark these as used on {date}?", "lines": ["{row}"], "button": "Mark them"}}}},
+    {"separator": true},
+    {"id": "backup", "title": "Run the pretend backup", "symbol": "externaldrive",
+     "command": ["/bin/sh", "~/Runbook-Tray-Demo/demo-job.sh", "backup"], "timeout_seconds": 30, "summary": "last-line"},
+    {"id": "open-demo", "title": "Open the demo folder", "open": "~/Runbook-Tray-Demo"},
+    {"id": "open-guide", "title": "Open the walkthrough", "open": "https://github.com/drasticstatic/runbook-tray-public/blob/main/walkthroughs/GETTING-STARTED.md"}
+  ]
+}

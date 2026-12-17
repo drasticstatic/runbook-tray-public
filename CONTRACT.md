@@ -125,6 +125,20 @@ them all (exit 2), so nothing runs for half of them. Several `--row` for an entr
 refused. Config: `"each": {..., "pick": {"title": "...", "lines": [...], "confirm": {...}}}`, or `"pick": true` for the
 shell's own words, or `"pick": false` for none.
 
+## Beside `menu.json`: `about.json`, and the tray's own entry (Dec 17, 2026)
+
+Not a word of `menu.json`, so no version of it changes and the digests stay as they are.
+
+- **`STATE/about.json`**, written by `render` after `menu.json`: the help card. `title`, `lines` (plain lines: what the
+  button and the rows mean, the version, the config, what the tray writes on the disk and its caps, the docs), and
+  `button`; with the demo in the copy also `demo` (its script) and `copy` (the line that starts it). Also `version`,
+  `contract` (the newest `menu.json` version the core writes), `menu_version`, `config`, `state`, `docs` and `footprint`
+  (`part`, `files`, `bytes` for each part of the state folder). A shell shows it when *About and help…* is chosen: as a
+  question whose yes calls `act runbook-tray-demo` when `demo` is there, else as a notice.
+- **`act runbook-tray-demo`**: the one entry id the tray keeps for itself. It runs `examples/demo/start-demo.sh
+  --from-tray` as an entry runs (its output in `actions/runbook-tray-demo.log`, its last line its summary). A config may
+  not use the id.
+
 ## Items (`kind`), as found in the live file
 
 | `kind` | Fields | Draw as |
@@ -155,3 +169,4 @@ A `subtitle` is the whole detail, up to 300 characters (an entry's last line was
 | 3 | 2026-12-11 | `bar.segments`, `kind: "note"`, `notice` and `offer` on an action, `board: "panel"` (asked for on Dec 11: the menu bar in three parts, a different alert when there is nothing to pause or resume, an offer to resume after a restart, the board in a panel). Written as version 3 only when one of them is used, and only in the wide layout. Config: `groups`, `left.feed`, `board`, an entry's `open_with`, `{date:FORM}` |
 | 4 | 2026-12-12 | `each` on a group, and `act ID --row NAME --date DAY` (asked for on Dec 12: the card of a group's rows offers the entry on each row). Written as version 4 only when an entry's config has `each`, and only in the wide layout |
 | 5 | 2026-12-12 | `pick` on an action, and `act ID --row A --row B --date DAY` (asked for on Dec 12: the entry itself opens the same card of rows to tick, in place of macOS's own list). Written as version 5 only when an entry's `each` has `pick`, only in the wide layout, and only when the check printed the group |
+| 5 | 2026-12-17 | No new word. `about.json` beside `menu.json` (the help card) and `act runbook-tray-demo` (the demo tray), both outside `menu.json` |

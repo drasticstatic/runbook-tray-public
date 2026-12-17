@@ -9,7 +9,7 @@ the menu exactly as `render` would, at a fixed moment. Nothing is run and nothin
 not its jobs, not its apps. Beside the menu it writes window.DRAWER_DEMO: a note for the drawer to show, and for each
 entry what the core would run if the drawer could ask it to. The drawer only shows those words; it runs nothing.
 """
-import importlib.util, json, os, sys, tempfile, time
+import importlib.util, json, os, shutil, sys, tempfile, time
 
 here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.dirname(os.path.dirname(here))
@@ -72,3 +72,7 @@ with open(out, "w", encoding="utf-8") as fh:
     fh.write("window.MENU = " + json.dumps(model, ensure_ascii=False, indent=1) + ";\n")
     fh.write("window.DRAWER_DEMO = " + json.dumps(demo, ensure_ascii=False, indent=1) + ";\n")
 print(f"wrote {out} ({os.path.getsize(out)} bytes): {len(model['items'])} items, {len(runs)} entries")
+# the made-up config and state it made for this, a few KB: removed now that the menu is written (Dec 17, 2026)
+if os.path.basename(work).startswith("runbook-tray-demo."):
+    shutil.rmtree(work)
+    print(f"removed its work folder {work}")

@@ -9,7 +9,7 @@
 
 *A small item in your Mac's menu bar that shows the checks you choose, and keeps a few of your own buttons one click away.*
 
-![Version](https://img.shields.io/badge/Version-0.5.1-800020?style=flat-square)
+![Version](https://img.shields.io/badge/Version-0.5.2-800020?style=flat-square)
 ![Platform](https://img.shields.io/badge/macOS-menu_bar-5c1a2b?style=flat-square)
 [![Licence: MIT](https://img.shields.io/badge/Licence-MIT-1a1a2e?style=flat-square)](./LICENSE)
 ![Account](https://img.shields.io/badge/Account-none-1a1a2e?style=flat-square)
@@ -31,7 +31,7 @@
 
 ```sh
 cd ~/runbook-tray                                    # wherever you put this folder; the app will remember it
-python3 -I core/runbook-tray.py --version            # runbook-tray 0.5.1
+python3 -I core/runbook-tray.py --version            # runbook-tray 0.5.2
 mkdir -p ~/Runbook-Tray-Try && cp examples/first-tray.* examples/first-tray-*.sh ~/Runbook-Tray-Try/
 python3 -I core/runbook-tray.py doctor --config ~/Runbook-Tray-Try/first-tray.config.json   # runs nothing; ends "the config is usable"
 ```
@@ -46,7 +46,7 @@ build would do, writing nothing. The walkthrough takes it from there.
 | [`walkthroughs/`](walkthroughs/) | [`GETTING-STARTED.md`](walkthroughs/GETTING-STARTED.md), the friendly way in, and [`SOP-IT-100`](walkthroughs/SOP-IT-100-install-the-runbook-tray.md), the procedure |
 | [`core/`](core/) | `runbook-tray.py`, which reads your config, runs your checks and decides every word and colour; its self-test; a Python status command to start from |
 | [`shells/applescript/`](shells/applescript/) | The menu-bar app's source and `build.sh`, which compiles it and signs it for your Mac only |
-| [`examples/`](examples/) | The first tray (three small files, nothing of anyone's in them) and a fuller config |
+| [`examples/`](examples/) | The first tray (three small files, nothing of anyone's in them), a fuller config, and [`demo/`](examples/demo/): the demo tray, with made-up rows and every part of the panel (`sh examples/demo/start-demo.sh`) |
 | [`CONTRACT.md`](CONTRACT.md) | `menu.json` and `act ID`: the one interface between the core and any app that draws it |
 | [`shells/drawer/`](shells/drawer/) | The drawer, a web page drawn from the same menu: what the desktop app will feel like. [`demo/`](shells/drawer/demo/index.html) has the first tray in it; it only reads |
 | [`CHANGELOG.md`](CHANGELOG.md) | Every version, newest first, back to the first design; each has a [release](https://github.com/drasticstatic/runbook-tray-public/releases) |
@@ -62,6 +62,29 @@ build would do, writing nothing. The walkthrough takes it from there.
 - **It asks first when you tell it to.** An entry with `confirm` shows its question and runs only on yes.
 - **Its files stay on your Mac,** in `~/Library/Application Support/Runbook Tray/`, readable by you alone. Removing it
   is two folders moved to the Bin ([how](walkthroughs/SOP-IT-100-install-the-runbook-tray.md#-undo-removing-it-completely)).
+
+## <img src="assets/icons/monitor-smartphone.svg" width="24" height="24" alt=""> Footprint: what the tray costs a Mac
+
+Measured on Dec 17, 2026 on the author's Mac (Apple silicon, macOS 15.4.1), with the tray running since Dec 14.
+
+| What | How much | How it stays small |
+|---|---|---|
+| The app, `~/Applications/Runbook Tray.app` | 1.1 MB on disk; its script about 760 KB compiled | One app; a build moves the one before into `previous-builds/` |
+| Its memory | 17 to 42 MB resident (two readings on Dec 17, after two to three days running) | A menu-bar app with no window; nothing kept in memory but the menu |
+| The check, once a minute | The core runs for under a tenth of a second and peaks at about 23 MB, then exits | Nothing stays running between checks |
+| `menu.json`, `status.json`, `about.json`, `processes.json` | About 60 KB together | Written over at every check |
+| `history.json` (the last hour of memory, with `"machine": true`) | About 60 KB | Six hours of samples, no more |
+| `actions/` (each entry's last output) | 76 KB for the author's 16 entries | One `.json` and one `.log` an entry, written over; a log keeps the last 200 KB of output at most |
+| `tray.log` (the app's own notes) | 4 KB after five days | Turns over into `tray.log.1` past 256 KB: 512 KB at most |
+| `days/` (one line a minute, with `"machine": true`) | About 140 KB a day: 4.3 MB for 35 days | The newest 366 day files are kept: about 55 MB at most |
+| `previous-builds/` (each earlier app) | About 0.5 MB a build: 4.8 MB for 10 builds | The newest five are kept: about 2.5 MB |
+| `last-build.*` (the source the last build compiled) | About 360 KB | Written over at each build |
+
+**In all:** 9.7 MB on Dec 17. After a year of daily use with the Mac's own section on, about 60 MB at most; without it
+(no day files, no history), under 5 MB. Everything is in `~/Library/Application Support/Runbook Tray/`, readable by you
+alone, and nothing is sent anywhere. The demo tray keeps the same shape in its own folder,
+`~/Library/Application Support/Runbook Tray Demo/`, and a few KB in `~/Runbook-Tray-Demo/`. *About and help…* in the
+tray's menu shows these figures for your own Mac.
 
 ## <img src="assets/icons/triangle-alert.svg" width="24" height="24" alt=""> Limits, stated plainly
 

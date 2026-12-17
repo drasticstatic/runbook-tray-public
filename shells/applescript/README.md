@@ -69,14 +69,38 @@ uses the same sort for its "Sort: soonest first". In files of version 3 and up i
 up, and keep their state's picture in colour (macOS fades the words of a row that is off, so a coloured letter would
 fade with them). Files of version 1 and 2 keep the coloured dot in the words, as before.
 
+**About and help** (Dec 17, 2026). The menu holds *About and help…* between *Refresh now* and *Quit*, in every layout
+(with the panel, it is in the one-column menu a right click opens). It shows `about.json`, which the helper writes beside
+`menu.json` at each check: what the parts of the button and the board mean, the version and the contract version,
+where the config and the docs are, and what the tray writes on the disk, with its caps. Its yes button is *Try the demo
+tray*, which calls `act runbook-tray-demo` (the tray's one id of its own); the helper runs
+`examples/demo/start-demo.sh`, which builds the demo app the first time and starts it. Without the demo in the copy, the
+card only tells.
+
+**The demo tray** ([`../../examples/demo/`](../../examples/demo/)) is the spike's successor for anyone: the same app on a
+made-up config, with its own name, app and state folder, started from the package (`sh examples/demo/start-demo.sh`) or
+from the help card.
+
 **The size limit.** AppleScript refuses to compile a script past a certain size: `osacompile` says "storage error:
-Internal table overflow. (-2707)". It is about the whole script, not one handler. On Dec 12, 2026 it was measured on
-this Mac by compiling the joined source with more and more code added: `main` at `0ec0e56` compiled to 852 KB, and
-the compiler stopped between 948 and 950 KB. With the picker the joined source compiles to about 936 KB, so about
-13 KB is left, roughly 150 lines of code. The next feature of any size needs room first: for example the drawing
-test's handlers (`runDrawTest`, `dumpAll`, `dumpBoard`, `savePictures`, `panelDrawTest` and their helpers) moved into
-a file joined only for the self-test, and the self-test measured against the app's own source. To measure: compile
-`cat tray.applescript panel.applescript`, stamped, with `osacompile -o FILE.scpt` and look at the file's size.
+Internal table overflow. (-2707)". It is about the whole script, not one handler, and **not about bytes alone**. Measured
+on Dec 17, 2026 on this Mac, by adding small four-line handlers to the stamped source until the compiler refused:
+
+| What is compiled | Compiled size | Room left (small handlers) | Refused at |
+|---|---|---|---|
+| The app before Dec 17 (`tray` + `panel`, tests inside) | 935,140 bytes | about 23 | 949,160 bytes (last that compiled) |
+| **The app now** (`tray` + `panel`, the tests moved out) | **757,724 bytes** | **about 304** | 945,628 bytes |
+| The same, full-line comments left out | 663,744 bytes | about 351 | 880,836 bytes |
+| The self-test's source (`tray` + `panel` + `selftest`) | 938,772 bytes | about 23 | 952,792 bytes |
+| The same, full-line comments left out (what the self-test compiles) | 833,622 bytes | about 93 | 890,550 bytes |
+
+So comments count, and so does code, each its own way. **What was done:** the self-test's and the drawing test's
+handlers (`runSelfTest`, `runDrawTest`, `dumpAll`, `dumpBoard`, `savePictures`, `panelDrawTest` and their helpers, 632
+lines) moved into [`selftest.applescript`](selftest.applescript), joined only by the self-test and by `build.sh
+--with-tests` (the self-test's own app for `--with-applet`); those two compile it without full-line comments. A person's
+app keeps its comments. **The guard:** `build.sh` refuses an app whose script compiles past 900,000 bytes, with a message
+that says why, and prints the size of every build ("size  the app's script is N bytes compiled ..."); the self-test
+checks the app's own source against the same limit. To measure by hand: compile `cat tray.applescript
+panel.applescript`, stamped, with `osacompile -o FILE.scpt` and look at the file's size.
 
 **The drawing test, with nothing on screen.** `osacompile -o tray.scpt STAMPED.applescript` then
 `osascript tray.scpt --drawtest FOLDER REPORT`: every `menu.json` in the folder is built with no menu-bar item and no

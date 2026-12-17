@@ -103,8 +103,8 @@ python3 -I core/runbook-tray.py render --config ~/Runbook-Tray-Try/first-tray.co
   ▸ Open Apple's Mac help
 ```
 
-Your free-space figure and date will differ. The real menu adds two more lines at the bottom, *Refresh now* and
-*Quit*, which the app draws itself.
+Your free-space figure and date will differ. The real menu adds three more lines at the bottom, *Refresh now*,
+*About and help…* and *Quit*, which the app draws itself.
 
 That is the whole first tray: one **group** ("Your Mac") with three rows, one **note** (the grey dash row, a row the
 tray shows and never counts), and three **entries** (the buttons). `[checklist]` is the picture the menu-bar button
@@ -352,8 +352,9 @@ sh core/runbook-tray.selftest.sh
 ```
 
 On a Mac it also compiles the app's source and runs a drawing test with nothing on screen, and takes a few minutes.
-In the author's copy, which also checks the scripts of the author's own setup, it ran 740 checks; in a public copy,
-which leaves those out and says so in one line, it ran 562. Both passed, on Dec 13, 2026, on macOS 15.4.1.
+In the author's copy, which also checks the scripts of the author's own setup, it ran 769 checks; in a public copy,
+which leaves those out and says so in one line, it ran 583. Both passed, on Dec 17, 2026 (version 0.5.2), on macOS
+15.4.1.
 
 ## Glossary
 

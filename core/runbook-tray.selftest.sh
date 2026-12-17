@@ -693,9 +693,11 @@ has "stamp: and is named" "$out" "TWO"
 out="$(run stamp --source "$work/src.txt" ONE=x "TWO=two
 lines" 2>&1)"; check "stamp: a value on two lines is refused" "$?" 2
 stamped="$work/tray.stamped.applescript"
-# the applet's source is tray.applescript with panel.applescript joined to its end, as build.sh joins them
+# the applet's source is tray.applescript with panel.applescript joined to its end, as build.sh joins them; for the
+# self-test, selftest.applescript too (since Dec 17, 2026 the tests are not in the app a person runs)
 joined="$work/tray.joined.applescript"
-cat "$root/shells/applescript/tray.applescript" "$root/shells/applescript/panel.applescript" > "$joined"
+cat "$root/shells/applescript/tray.applescript" "$root/shells/applescript/panel.applescript" "$root/shells/applescript/selftest.applescript" > "$joined"
+check "stamp: the drawing test's code is not in the app's own source" "$(cat "$root/shells/applescript/tray.applescript" "$root/shells/applescript/panel.applescript" | grep -c -E '^on (runDrawTest|runSelfTest|panelDrawTest|dumpAll)\(')" "0"
 check "stamp: the panel's file is joined to the applet's source" "$(grep -c '^on panelSync()' "$joined")" "1"
 run stamp --source "$joined" "PYTHON=$PY" "HELPER=$tool" "CONFIG=$cfg" "STATE=$work/state" \
   "NAME=Runbook Tray Test" EVERY=60 > "$stamped" 2>"$work/stamp.err"
@@ -892,6 +894,57 @@ else
   echo "skip  the live reading of this machine (it needs macOS)"
 fi
 
+# ---- what the tray writes stays small (Dec 17, 2026): a year of day files at most, and its log turns over ----
+cap="$work/cap"; mkdir -p "$cap/days"
+capout="$("$PY" -I -B - "$tool" "$cap" <<'CAP_EOF' 2>&1
+import datetime, importlib.util, os, sys
+spec = importlib.util.spec_from_file_location("t", sys.argv[1]); t = importlib.util.module_from_spec(spec); spec.loader.exec_module(t)
+d = sys.argv[2]; start = datetime.date(2025, 1, 1)
+for i in range(t.DAYS_KEPT + 4):
+    open(os.path.join(d, "days", f"{start + datetime.timedelta(days=i)}.csv"), "w").write("x\n")
+now = datetime.datetime(2026, 12, 17, 9, 0).timestamp()
+t.keep_day(d, "a line", now)
+names = sorted(os.listdir(os.path.join(d, "days")))
+print(len(names), names[0], names[-1])
+open(os.path.join(d, "tray.log"), "w").write("x" * (t.LOG_KEPT + 10))
+t.keep_log_small(d)
+print(os.path.exists(os.path.join(d, "tray.log")), os.path.getsize(os.path.join(d, "tray.log.1")) == t.LOG_KEPT + 10)
+open(os.path.join(d, "tray.log"), "w").write("small\n")
+t.keep_log_small(d)
+print(open(os.path.join(d, "tray.log")).read().strip())
+CAP_EOF
+)"
+check "footprint: a new day keeps the newest 366 day files, today's among them, and removes the oldest" "$(printf '%s\n' "$capout" | sed -n 1p)" "366 2025-01-06.csv 2026-12-17.csv"
+check "footprint: a log past 256 KB turns over into tray.log.1" "$(printf '%s\n' "$capout" | sed -n 2p)" "False True"
+check "footprint: a small log is left alone" "$(printf '%s\n' "$capout" | sed -n 3p)" "small"
+
+# ---- the help card (about.json) and the demo tray (Dec 17, 2026) ----
+printf '#!/bin/sh\necho "the demo was asked: $*"\n' > "$HOME/bin/fake-demo.sh"
+abst="$work/about-state"; mkdir -p "$abst"
+RUNBOOK_TRAY_DEMO_SCRIPT="$HOME/bin/fake-demo.sh" run render --config "$cfg" --state "$abst" >/dev/null 2>&1
+ab() { "$PY" -I -c 'import json,sys; a=json.load(open(sys.argv[1])); print(eval(sys.argv[2]))' "$abst/about.json" "$1" 2>&1; }
+check "about: render writes about.json beside menu.json, with the version" "$(ab 'a["version"]')" "$(sed -n 's/^VERSION = "\(.*\)"$/\1/p' "$tool")"
+has "about: it names the config the tray reads" "$(ab '" ".join(a["lines"])')" "Your config: $cfg"
+has "about: and what the tray writes, with its caps" "$(ab '" ".join(a["lines"])')" "The day files keep the newest 366, the log turns over at 256 KB, five earlier builds are kept"
+check "about: with the demo in the copy, its yes is the demo" "$(ab 'a["button"], a["copy"].startswith("sh ")')" "('Try the demo tray', True)"
+out="$(RUNBOOK_TRAY_DEMO_SCRIPT="$HOME/bin/fake-demo.sh" run act runbook-tray-demo --config "$cfg" --state "$abst" 2>&1)"
+check "about: act runbook-tray-demo runs the demo's start script, as an entry runs" "$? $out" "0 runbook-tray-demo: exit 0 · the demo was asked: --from-tray"
+tryc "an entry that takes the tray's own id" '{"status": {"command": ["HOMEDIR/bin/status.sh"]}, "entries": [{"id": "runbook-tray-demo", "title": "Mine", "open": "/tmp"}]}' "is the tray's own"
+if [ "$(uname)" = Darwin ]; then
+  demo="$root/examples/demo"; dcfg="$HOME/Runbook-Tray-Demo/demo.config.json"; dst="$work/demo-state"
+  out="$(sh "$demo/start-demo.sh" --print 2>&1)"; check "demo: start-demo.sh --print is exit 0 and builds nothing" "$? $([ -e "$HOME/Applications/Runbook Tray Demo.app" ] && echo built || echo nothing)" "0 nothing"
+  has "demo: its config passes the doctor" "$out" "doctor: the config is usable"
+  run render --config "$dcfg" --state "$dst" >/dev/null 2>&1
+  dq() { "$PY" -I -c 'import json,sys; m=json.load(open(sys.argv[1])); a={i.get("id"): i for i in m["items"] if i.get("kind") == "action"}; print(eval(sys.argv[2]))' "$dst/menu.json" "$1" 2>&1; }
+  check "demo: the menu is version 5, wide, in the panel, the button in parts" "$(dq 'm["version"], m["layout"], m["board"], len(m["bar"]["segments"])')" "(5, 'wide', 'panel', 3)"
+  check "demo: Pause asks first, Resume only tells, and I used an account shows its rows to tick" "$(dq 'sorted(a["pause"]), "notice" in a["resume"], "pick" in a["used-today"]')" "(['confirm', 'enabled', 'id', 'kind', 'side', 'subtitle', 'symbol', 'title'], True, True)"
+  run act pause --config "$dcfg" --state "$dst" >/dev/null 2>&1; run render --config "$dcfg" --state "$dst" >/dev/null 2>&1
+  check "demo: paused, Pause only tells, Resume asks, and an offer is made once" "$(dq 'm["bar"]["left"]["text"], "notice" in a["pause"], "confirm" in a["resume"], a["resume"]["offer"]["button"]')" "('PAUSED', True, True, 'Resume it')"
+  out="$(run act used-today --row "Practice C" --row "Practice A" --config "$dcfg" --state "$dst" 2>&1)"; check "demo: two accounts marked in one act" "$?" 0
+  run act used-today --row "Practice D" --config "$dcfg" --state "$dst" >/dev/null 2>&1; check "demo: the account not opened yet is refused" "$?" 2
+  check "demo: it wrote only in its own folder" "$(ls "$HOME/Runbook-Tray-Demo" | tr '\n' ' ')" "demo-facts.sh demo-feed.sh demo-job.sh demo-status.sh demo.config.json practice-ledger.txt pretend-job.txt "
+fi
+
 # ---- the menu.json fixtures: made-up menus, as the core renders them, for the applet's self-test and native shells ----
 # write_fixtures DIR writes 01-good … 06-folded into DIR; 03-broken is not JSON, on purpose.
 write_fixtures() {
@@ -985,14 +1038,24 @@ json.dump(c, open(sys.argv[2], "w"))' "$v4cfg" "$v5cfg" "$pick_clocks"; chmod 60
 
 # ---- on macOS: the applet compiles, and the build makes a signed app without touching ~/Applications ----
 if [ "$(uname)" = Darwin ] && [ -x /usr/bin/osacompile ]; then
-  /usr/bin/osacompile -s -o "$work/Compile Check.app" "$stamped" >"$work/compile.out" 2>&1
+  # what is compiled for the tests leaves out full-line comments, as build.sh --with-tests does: comments count towards
+  # the compiler's ceiling, and the tests need the room (measured Dec 17, 2026)
+  compiled_src="$work/tray.compiled.applescript"; sed '/^[[:space:]]*--/d' "$stamped" > "$compiled_src"
+  /usr/bin/osacompile -s -o "$work/Compile Check.app" "$compiled_src" >"$work/compile.out" 2>&1
   rc=$?; check "applet: osacompile accepts the source" "$rc" 0
   [ "$rc" = 0 ] || sed 's/^/      /' "$work/compile.out"
   out="$(sh "$root/shells/applescript/build.sh" --config "$cfg" --out "$work/out" --state "$work/tray-state" --name "Runbook Tray Test" --print 2>&1)"
   check "build: --print is exit 0" "$?" 0
   check "build: --print writes nothing" "$([ -e "$work/out" ] || [ -e "$work/tray-state" ] && echo wrote || echo nothing)" "nothing"
-  out="$(sh "$root/shells/applescript/build.sh" --config "$cfg" --out "$work/out" --state "$work/tray-state" --name "Runbook Tray Test" --python "$PY" 2>&1)"
-  check "build: builds" "$?" 0
+  out="$(sh "$root/shells/applescript/build.sh" --config "$cfg" --out "$work/out" --state "$work/tray-state" --name "Runbook Tray Test" --python "$PY" --with-tests 2>&1)"
+  check "build: builds (with the tests joined, for --with-applet)" "$?" 0
+  # the app a person runs: its own source (no tests, comments kept) compiles under the build's limit, with room
+  cat "$root/shells/applescript/tray.applescript" "$root/shells/applescript/panel.applescript" > "$work/app-only.applescript"
+  run stamp --source "$work/app-only.applescript" "PYTHON=$PY" "HELPER=$tool" "CONFIG=$cfg" "STATE=$work/state" "NAME=Runbook Tray Test" EVERY=60 > "$work/app-only.stamped" 2>/dev/null
+  /usr/bin/osacompile -o "$work/app-only.scpt" "$work/app-only.stamped" >/dev/null 2>&1; check "size: the app's own source compiles" "$?" 0
+  appsize="$(wc -c < "$work/app-only.scpt" | tr -d ' ')"; limit="$(sed -n 's/^LIMIT=\([0-9]*\)$/\1/p' "$root/shells/applescript/build.sh")"
+  check "size: it is under the build's limit ($limit bytes), the compiler's ceiling being near 945 KB" "$([ "$appsize" -lt "$limit" ] && echo under || echo "$appsize bytes")" "under"
+  echo "note  the app's own script compiles to $appsize bytes; the build's limit is $limit"
   app="$work/out/Runbook Tray Test.app"
   check "build: the app is where it was asked for" "$([ -x "$app/Contents/MacOS/applet" ] && echo yes)" "yes"
   check "build: it has no Dock icon" "$(/usr/bin/plutil -extract LSUIElement raw "$app/Contents/Info.plist" 2>&1)" "true"
@@ -1000,7 +1063,7 @@ if [ "$(uname)" = Darwin ] && [ -x /usr/bin/osacompile ]; then
   /usr/bin/codesign --verify "$app" 2>"$work/sign.err"; check "build: its signature for this Mac verifies" "$?" 0
   hasnt "build: it says nothing was added to Login Items" "$out" "added to Login Items"
   has "build: and that opening at login is the owner's choice" "$out" "yours to choose"
-  out="$(sh "$root/shells/applescript/build.sh" --config "$cfg" --out "$work/out" --state "$work/tray-state" --name "Runbook Tray Test" --python "$PY" 2>&1)"
+  out="$(sh "$root/shells/applescript/build.sh" --config "$cfg" --out "$work/out" --state "$work/tray-state" --name "Runbook Tray Test" --python "$PY" --with-tests 2>&1)"
   check "build: a second build is exit 0" "$?" 0
   check "build: and the first app is kept, moved aside" "$(find "$work/tray-state/previous-builds" -name 'Runbook Tray Test.app' -maxdepth 2 | wc -l | tr -d ' ')" "1"
   out="$(sh "$root/shells/applescript/build.sh" --out "$work/out" 2>&1)"; check "build: no config is exit 2" "$?" 2
@@ -1009,7 +1072,7 @@ if [ "$(uname)" = Darwin ] && [ -x /usr/bin/osacompile ]; then
 
   # ---- the drawing test: the applet's own code builds every menu with no menu-bar item and nothing on screen ----
   dfx="$work/draw-fixtures"; write_fixtures "$dfx"; write_family "$dfx"; write_wide "$dfx"; write_v3 "$dfx"; write_panel "$dfx"; write_pick "$dfx"
-  /usr/bin/osacompile -o "$work/tray.scpt" "$stamped" >"$work/compile-scpt.out" 2>&1
+  /usr/bin/osacompile -o "$work/tray.scpt" "$compiled_src" >"$work/compile-scpt.out" 2>&1
   check "draw: the applet's code compiles as a script too" "$?" 0
   drep="$work/draw-report.txt"
   /usr/bin/osascript "$work/tray.scpt" --drawtest "$dfx" "$drep" >"$work/draw.out" 2>&1

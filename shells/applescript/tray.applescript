@@ -941,6 +941,12 @@ on rebuildMenu()
 	refreshItem's setRepresentedObject:"_refresh"
 	my setPicture(refreshItem, "arrow.clockwise")
 	trayMenu's addItem:refreshItem
+	-- what each part means, the version, where the config and the docs are, what it writes on the disk (Dec 17, 2026)
+	set aboutItem to current application's NSMenuItem's alloc()'s initWithTitle:"About and help…" action:"menuAction:" keyEquivalent:""
+	aboutItem's setTarget:me
+	aboutItem's setRepresentedObject:"_about"
+	my setPicture(aboutItem, "questionmark.circle")
+	trayMenu's addItem:aboutItem
 	set quitItem to current application's NSMenuItem's alloc()'s initWithTitle:("Quit " & trayName) action:"quitTray:" keyEquivalent:""
 	quitItem's setTarget:me
 	my setPicture(quitItem, "power")
@@ -1847,11 +1853,35 @@ on menuAction:sender
 			my kickRender()
 			return
 		end if
+		if chosen is "_about" then
+			my showAbout()
+			return
+		end if
 		my chooseEntry(chosen)
 	on error msg number n
 		my logLine("menuAction failed: " & msg & " (" & n & ")")
 	end try
 end menuAction:
+
+-- The help card: about.json, which the helper writes beside menu.json, every word of it. With the demo in this copy
+-- it is a question whose yes is "Try the demo tray" (act runbook-tray-demo); without, it only tells.
+on showAbout()
+	try
+		set aboutData to current application's NSData's dataWithContentsOfFile:(stateDir & "/about.json")
+		if aboutData is missing value then error "no about.json yet; choose Refresh now"
+		set aboutCard to current application's NSJSONSerialization's JSONObjectWithData:aboutData options:0 |error|:(missing value)
+		if aboutCard is missing value then error "about.json could not be read"
+		if (aboutCard's objectForKey:"demo") is missing value then
+			if my panelAsk("_about", "notice", aboutCard) then return
+			my showAlert("notice", aboutCard)
+		else
+			if my panelAsk("runbook-tray-demo", "question", aboutCard) then return
+			if my showAlert("question", aboutCard) then my chooseConfirmed("runbook-tray-demo")
+		end if
+	on error msg number n
+		my logLine("about: " & msg & " (" & n & ")")
+	end try
+end showAbout
 
 -- ---------- the log ----------
 
@@ -1877,157 +1907,7 @@ on logLine(what)
 	end try
 end logLine
 
--- ---------- the self-test ----------
-
--- Draws every menu.json in a folder, in name order, reads back from AppKit what was drawn, sends each item's action the
--- way a click does, writes the report, and quits. The helper is never started and nothing is opened.
-on runSelfTest(testDir, testOut)
-	try
-		set fm to current application's NSFileManager's defaultManager()
-		set names to fm's contentsOfDirectoryAtPath:testDir |error|:(missing value)
-		if names is missing value then error "cannot list " & testDir
-		set names to names's sortedArrayUsingSelector:"compare:"
-		repeat with i from 0 to (((names's |count|()) as integer) - 1)
-			set nm to (names's objectAtIndex:i) as text
-			if nm ends with ".json" then
-				set model to missing value
-				set loaded to my loadModel(testDir & "/" & nm)
-				set testReport to testReport & "== " & nm & " loaded=" & (loaded as text) & linefeed
-				my paintBar()
-				my rebuildMenu()
-				set testReport to testReport & my dumpAll()
-				my saveSheet(testOut & "." & nm & ".png")
-				my clickAll()
-			end if
-		end repeat
-		set testReport to testReport & "selftest: done" & linefeed
-	on error msg number n
-		set testReport to testReport & "SELFTEST ERROR: " & msg & " (" & n & ")" & linefeed
-	end try
-	(current application's NSString's stringWithString:testReport)'s writeToFile:testOut atomically:true encoding:4 |error|:(missing value)
-	current application's NSTimer's scheduledTimerWithTimeInterval:0.3 target:me selector:"endTest:" userInfo:(missing value) repeats:false
-end runSelfTest
-
-on endTest:aTimer
-	my shutDown()
-	current application's NSApp's terminate:(missing value)
-end endTest:
-
-on dumpAll()
-	set dumpText to ""
-	if statusItem is not missing value then
-		set btn to statusItem's button()
-		set hasImage to ((btn's |image|()) is not missing value)
-		set dumpText to dumpText & "bar: title=[" & my asText(btn's |title|()) & "] image=" & (hasImage as text) & " tip=[" & my asText(btn's toolTip()) & "]" & linefeed
-	else
-		-- the drawing test: no button, so what it would show, with the picture's size
-		set look to my barLook()
-		set barPic to item 1 of look
-		set picText to "none"
-		if barPic is not missing value then
-			set barSize to barPic's |size|()
-			set picText to (((width of barSize) as integer) as text) & "x" & (((height of barSize) as integer) as text) & " template=" & (((barPic's isTemplate()) as boolean) as text)
-		end if
-		set dumpText to dumpText & "bar: title=[" & (item 2 of look) & "] image=" & picText & " tip=[" & (item 3 of look) & "]" & linefeed
-		if barParts is not "" then set dumpText to dumpText & "bar parts: " & barParts & linefeed
-	end if
-	set n to (trayMenu's numberOfItems()) as integer
-	repeat with i from 0 to (n - 1)
-		set mi to (trayMenu's itemAtIndex:i)
-		if (mi's isSeparatorItem()) as boolean then
-			set dumpText to dumpText & "  ---" & linefeed
-		else
-			set subText to ""
-			if (mi's respondsToSelector:"subtitle") as boolean then set subText to my asText(mi's |subtitle|())
-			set hasPicture to ((mi's |image|()) is not missing value)
-			set isWired to ((mi's |target|()) is not missing value)
-			set isHead to false
-			if (mi's respondsToSelector:"isSectionHeader") as boolean then set isHead to (mi's isSectionHeader()) as boolean
-			set dumpText to dumpText & "  item: [" & my asText(mi's |title|()) & "] sub=[" & subText & "] picture=" & (hasPicture as text) & " enabled=" & ((mi's isEnabled()) as text) & " wired=" & (isWired as text) & " header=" & (isHead as text) & " id=[" & my asText(mi's representedObject()) & "] tip=[" & my asText(mi's toolTip()) & "]" & linefeed
-			if (mi's |view|()) is not missing value then set dumpText to dumpText & my dumpBoard(mi's |view|())
-			if (mi's hasSubmenu()) as boolean then
-				set kids to mi's submenu()
-				repeat with k from 0 to (((kids's numberOfItems()) as integer) - 1)
-					set kid to (kids's itemAtIndex:k)
-					set kidSub to ""
-					if (kid's respondsToSelector:"subtitle") as boolean then set kidSub to my asText(kid's |subtitle|())
-					set dumpText to dumpText & "    under it: [" & my asText(kid's |title|()) & "] sub=[" & kidSub & "] picture=" & (((kid's |image|()) is not missing value) as text) & " enabled=" & (((kid's isEnabled()) as boolean) as text) & " tip=[" & my asText(kid's toolTip()) & "]" & linefeed
-				end repeat
-			end if
-		end if
-	end repeat
-	return dumpText
-end dumpAll
-
--- Every drawer titled "Inactivity clocks", however deep in the menu, row by row as drawn: the title, whether the
--- row is on, and its picture: none, or one in colour (true) or in the menu's own ink (false: a template).
-on dumpClocks(aMenu, depth)
-	set dumpText to ""
-	repeat with mi in (aMenu's itemArray()) as list
-		set mi to contents of mi
-		if (mi's hasSubmenu()) as boolean and depth < 3 then
-			if (my asText(mi's submenu()'s |title|())) is "Inactivity clocks" then
-				repeat with kid in (mi's submenu()'s itemArray()) as list
-					set kid to contents of kid
-					set pic to "none"
-					if (kid's |image|()) is not missing value then set pic to (not ((kid's |image|()'s isTemplate()) as boolean)) as text
-					set dumpText to dumpText & "clock: [" & my asText(kid's |title|()) & "] on=" & ((kid's isEnabled()) as boolean) & " colour=" & pic & linefeed
-				end repeat
-			else
-				set dumpText to dumpText & my dumpClocks(mi's submenu(), depth + 1)
-			end if
-		end if
-	end repeat
-	return dumpText
-end dumpClocks
-
--- What the board holds, in the order it was built (the left column, then the right): each label with its ink and
--- weight, each picture, and each cover (the one button of a row that can be chosen) with how many of that row's own
--- pictures and labels lie inside it and how many do not.
-on dumpBoard(board)
-	set boardSize to my sizeOf(board's frame())
-	set dumpText to "    board: " & (((item 1 of boardSize) as integer) as text) & "x" & (((item 2 of boardSize) as integer) as text) & linefeed
-	set half to (item 1 of boardSize) / 2
-	set kids to board's subviews()
-	set kidCount to (kids's |count|()) as integer
-	repeat with i from 0 to (kidCount - 1)
-		set v to (kids's objectAtIndex:i)
-		set spot to my originOf(v's frame())
-		set col to "R"
-		if (item 1 of spot) < half then set col to "L"
-		set place to col & " y=" & (((item 2 of spot) as integer) as text)
-		if (v's isKindOfClass:(current application's NSButton)) as boolean then
-			set coverName to my asText(v's identifier())
-			set coverSize to my sizeOf(v's frame())
-			set insideCount to 0
-			set outsideCount to 0
-			repeat with j from 0 to (kidCount - 1)
-				set w to (kids's objectAtIndex:j)
-				if (my asText(w's identifier())) is ("of:" & coverName) then
-					set wSpot to my originOf(w's frame())
-					set wSize to my sizeOf(w's frame())
-					if (item 1 of wSpot) ≥ ((item 1 of spot) - 0.5) and (item 2 of wSpot) ≥ ((item 2 of spot) - 0.5) and ((item 1 of wSpot) + (item 1 of wSize)) ≤ ((item 1 of spot) + (item 1 of coverSize) + 0.5) and ((item 2 of wSpot) + (item 2 of wSize)) ≤ ((item 2 of spot) + (item 2 of coverSize) + 0.5) then
-						set insideCount to insideCount + 1
-					else
-						set outsideCount to outsideCount + 1
-					end if
-				end if
-			end repeat
-			set dumpText to dumpText & "    " & place & " cover: id=[" & coverName & "] enabled=" & (((v's isEnabled()) as boolean) as text) & " title=[" & my asText(v's |title|()) & "] bordered=" & (((v's isBordered()) as boolean) as text) & " inside=" & (insideCount as text) & " outside=" & (outsideCount as text) & " tip=[" & my asText(v's toolTip()) & "]" & linefeed
-		else if (v's isKindOfClass:(current application's NSTextField)) as boolean then
-			set fontWeight to 0
-			try
-				set fontWeight to ((current application's NSFontManager's sharedFontManager()'s weightOfFont:(v's |font|())) as integer)
-			end try
-			set dumpText to dumpText & "    " & place & " label: [" & my asText(v's stringValue()) & "] ink=" & (my inkName(v's textColor())) & " weight=" & (fontWeight as text) & linefeed
-		else if (v's isKindOfClass:(current application's NSImageView)) as boolean then
-			set dumpText to dumpText & "    " & place & " picture" & linefeed
-		else
-			set dumpText to dumpText & "    " & place & " rule" & linefeed
-		end if
-	end repeat
-	return dumpText
-end dumpBoard
+-- ---------- inks and rectangles (the panel uses these at run time) ----------
 
 -- A label's colour by the system's own name for it, or OTHER: a colour that is not one of these would not follow
 -- the menu from light to dark.
@@ -2058,228 +1938,8 @@ on originOf(aRect)
 	end try
 end originOf
 
--- The drawing test: every menu.json in a folder is drawn with no menu-bar item and nothing on screen (the menu is
--- built, never opened); the report says what was built, and pictures of the button and the board are saved beside it.
--- Every entry and every board button is chosen as a click would; the helper is never started and no question is shown.
-on runDrawTest(testDir, testOut)
-	try
-		set trayMenu to current application's NSMenu's alloc()'s initWithTitle:trayName
-		trayMenu's setAutoenablesItems:false
-		set fm to current application's NSFileManager's defaultManager()
-		set names to fm's contentsOfDirectoryAtPath:testDir |error|:(missing value)
-		if names is missing value then error "cannot list " & testDir
-		set names to names's sortedArrayUsingSelector:"compare:"
-		repeat with i from 0 to (((names's |count|()) as integer) - 1)
-			set nm to (names's objectAtIndex:i) as text
-			if nm ends with ".json" then
-				set model to missing value
-				set loaded to my loadModel(testDir & "/" & nm)
-				set testReport to testReport & "== " & nm & " loaded=" & (loaded as text) & linefeed
-				my rebuildMenu()
-				set testReport to testReport & my dumpAll()
-				set testReport to testReport & my dumpClocks(trayMenu, 0)
-				my savePictures(testOut & "." & nm)
-				my chooseAll()
-				-- as after a render, twice: an offer is made once, and the second time its key is found written down
-				my offerOnce()
-				my offerOnce()
-				my panelDrawTest(testOut & "." & nm)
-			end if
-		end repeat
-		set testReport to testReport & "drawtest: done" & linefeed
-	on error msg number n
-		set testReport to testReport & "DRAWTEST ERROR: " & msg & " (" & n & ")" & linefeed
-	end try
-	(current application's NSString's stringWithString:testReport)'s writeToFile:testOut atomically:true encoding:4 |error|:(missing value)
-end runDrawTest
+-- ---------- the self-test and the drawing test ----------
 
--- Every entry of the menu and every button of the board, chosen the way a click would choose it.
-on chooseAll()
-	set n to (trayMenu's numberOfItems()) as integer
-	repeat with i from 0 to (n - 1)
-		set mi to (trayMenu's itemAtIndex:i)
-		set chosen to my asText(mi's representedObject())
-		if chosen is not "" and ((mi's isEnabled()) as boolean) then
-			set testReport to testReport & "click: " & chosen & linefeed
-			my menuAction:mi
-		end if
-		if (mi's |view|()) is not missing value then
-			set kids to (mi's |view|())'s subviews()
-			repeat with k from 0 to (((kids's |count|()) as integer) - 1)
-				set v to (kids's objectAtIndex:k)
-				if ((v's isKindOfClass:(current application's NSButton)) as boolean) and ((v's isEnabled()) as boolean) then
-					set testReport to testReport & "press: " & my asText(v's identifier()) & linefeed
-					v's performClick:(missing value) -- the button's own click: it must reach boardAction: by itself
-				end if
-			end repeat
-		end if
-	end repeat
-end chooseAll
-
--- The button's picture and the board, each on a light and a dark ground, as PNG files for a person to look at.
-on savePictures(prefix)
-	try
-		set barPic to item 1 of (my barLook())
-		if barPic is not missing value then
-			set barSize to barPic's |size|()
-			set bw to (width of barSize) as real
-			set bh to (height of barSize) as real
-			set sheet to current application's NSImage's alloc()'s initWithSize:(current application's NSMakeSize(bw * 2 + 36, bh + 12))
-			sheet's lockFocus()
-			(current application's NSColor's colorWithWhite:0.93 alpha:1.0)'s setFill()
-			(current application's NSBezierPath's bezierPathWithRect:(current application's NSMakeRect(0, 0, bw + 18, bh + 12)))'s |fill|()
-			(current application's NSColor's colorWithWhite:0.17 alpha:1.0)'s setFill()
-			(current application's NSBezierPath's bezierPathWithRect:(current application's NSMakeRect(bw + 18, 0, bw + 18, bh + 12)))'s |fill|()
-			barPic's drawInRect:(current application's NSMakeRect(9, 6, bw, bh))
-			set darkPic to barPic
-			if (barPic's isTemplate()) as boolean then set darkPic to my whitened(barPic)
-			if not ((barPic's isTemplate()) as boolean) then
-				set pretendDark to true
-				set darkLook to my barLook()
-				set pretendDark to false
-				if (item 1 of darkLook) is not missing value then set darkPic to item 1 of darkLook
-			end if
-			darkPic's drawInRect:(current application's NSMakeRect(bw + 27, 6, bw, bh))
-			sheet's unlockFocus()
-			my writePNG(sheet, prefix & ".bar.png")
-		end if
-		set n to (trayMenu's numberOfItems()) as integer
-		repeat with i from 0 to (n - 1)
-			set board to (trayMenu's itemAtIndex:i)'s |view|()
-			if board is not missing value then
-				set boardSize to my sizeOf(board's frame())
-				set bwide to item 1 of boardSize
-				set bhigh to item 2 of boardSize
-				set reps to {}
-				repeat with appearanceName in {"NSAppearanceNameAqua", "NSAppearanceNameDarkAqua"}
-					board's setAppearance:(current application's NSAppearance's appearanceNamed:(appearanceName as text))
-					set rep to board's bitmapImageRepForCachingDisplayInRect:(board's |bounds|())
-					board's cacheDisplayInRect:(board's |bounds|()) toBitmapImageRep:rep
-					set end of reps to rep
-				end repeat
-				board's setAppearance:(missing value)
-				set sheet to current application's NSImage's alloc()'s initWithSize:(current application's NSMakeSize(bwide, bhigh * 2))
-				sheet's lockFocus()
-				(current application's NSColor's colorWithWhite:0.96 alpha:1.0)'s setFill()
-				(current application's NSBezierPath's bezierPathWithRect:(current application's NSMakeRect(0, bhigh, bwide, bhigh)))'s |fill|()
-				(current application's NSColor's colorWithWhite:0.16 alpha:1.0)'s setFill()
-				(current application's NSBezierPath's bezierPathWithRect:(current application's NSMakeRect(0, 0, bwide, bhigh)))'s |fill|()
-				(item 1 of reps)'s drawInRect:(current application's NSMakeRect(0, bhigh, bwide, bhigh)) fromRect:(current application's NSZeroRect) operation:2 fraction:1.0 respectFlipped:true hints:(missing value)
-				(item 2 of reps)'s drawInRect:(current application's NSMakeRect(0, 0, bwide, bhigh)) fromRect:(current application's NSZeroRect) operation:2 fraction:1.0 respectFlipped:true hints:(missing value)
-				sheet's unlockFocus()
-				my writePNG(sheet, prefix & ".board.png")
-			end if
-		end repeat
-	on error msg number n
-		set testReport to testReport & "PICTURE ERROR: " & msg & " (" & n & ")" & linefeed
-	end try
-end savePictures
-
-on writePNG(img, pngPath)
-	set bits to current application's NSBitmapImageRep's imageRepWithData:(img's TIFFRepresentation())
-	set png to bits's representationUsingType:4 |properties|:(current application's NSDictionary's dictionary())
-	png's writeToFile:pngPath atomically:true
-	set testReport to testReport & "picture: " & pngPath & linefeed
-end writePNG
-
--- For a person to look at: the menu bar's picture and every row's picture with its words, once on a light ground and
--- once on a dark one. A template picture is drawn white on the dark ground, as the menu bar would draw it.
-on saveSheet(pngPath)
-	try
-		set shots to {}
-		set n to (trayMenu's numberOfItems()) as integer
-		repeat with i from 0 to (n - 1)
-			set mi to (trayMenu's itemAtIndex:i)
-			if not ((mi's isSeparatorItem()) as boolean) then
-				set end of shots to mi
-				if (mi's hasSubmenu()) as boolean then
-					set kids to mi's submenu()
-					repeat with k from 0 to (((kids's numberOfItems()) as integer) - 1)
-						set end of shots to (kids's itemAtIndex:k)
-					end repeat
-				end if
-			end if
-		end repeat
-		set rowH to 30
-		set halfW to 430
-		set sheetH to 40 + rowH * (count of shots)
-		set sheet to current application's NSImage's alloc()'s initWithSize:(current application's NSMakeSize(halfW * 2, sheetH))
-		sheet's lockFocus()
-		repeat with half from 0 to 1
-			set x0 to half * halfW
-			if half is 0 then
-				(current application's NSColor's colorWithWhite:0.95 alpha:1.0)'s setFill()
-				set ink to current application's NSColor's blackColor()
-				set faint to current application's NSColor's colorWithWhite:0.4 alpha:1.0
-			else
-				(current application's NSColor's colorWithWhite:0.15 alpha:1.0)'s setFill()
-				set ink to current application's NSColor's whiteColor()
-				set faint to current application's NSColor's colorWithWhite:0.65 alpha:1.0
-			end if
-			(current application's NSBezierPath's bezierPathWithRect:(current application's NSMakeRect(x0, 0, halfW, sheetH)))'s |fill|()
-			set titleLook to current application's NSDictionary's dictionaryWithObjects:{current application's NSFont's menuFontOfSize:13, ink} forKeys:{"NSFont", "NSColor"}
-			set subLook to current application's NSDictionary's dictionaryWithObjects:{current application's NSFont's menuFontOfSize:10, faint} forKeys:{"NSFont", "NSColor"}
-			set btn to statusItem's button()
-			set barPicture to btn's |image|()
-			if barPicture is not missing value then
-				if half is 1 and ((barPicture's isTemplate()) as boolean) then set barPicture to my whitened(barPicture)
-				set barSize to barPicture's |size|()
-				barPicture's drawInRect:(current application's NSMakeRect(x0 + 12, sheetH - 30, (width of barSize) as real, (height of barSize) as real))
-				(current application's NSString's stringWithString:(my asText(btn's |title|()) & "   (the menu bar)"))'s drawAtPoint:(current application's NSMakePoint(x0 + 50, sheetH - 28)) withAttributes:titleLook
-			end if
-			repeat with r from 1 to (count of shots)
-				set mi to item r of shots
-				set y to sheetH - 40 - rowH * r
-				set pic to mi's |image|()
-				set textX to x0 + 14
-				if pic is not missing value then
-					set picSize to pic's |size|()
-					set pw to (width of picSize) as real
-					set ph to (height of picSize) as real
-					(pic's drawInRect:(current application's NSMakeRect(x0 + 14, y + (rowH - ph) / 2, pw, ph)))
-					set textX to x0 + 14 + pw + 8
-				end if
-				set subText to ""
-				if (mi's respondsToSelector:"subtitle") as boolean then set subText to my asText(mi's |subtitle|())
-				if subText is "" then
-					((current application's NSString's stringWithString:(my asText(mi's |title|())))'s drawAtPoint:(current application's NSMakePoint(textX, y + 7)) withAttributes:titleLook)
-				else
-					((current application's NSString's stringWithString:(my asText(mi's |title|())))'s drawAtPoint:(current application's NSMakePoint(textX, y + 13)) withAttributes:titleLook)
-					((current application's NSString's stringWithString:subText)'s drawAtPoint:(current application's NSMakePoint(textX, y + 1)) withAttributes:subLook)
-				end if
-			end repeat
-		end repeat
-		sheet's unlockFocus()
-		set bits to current application's NSBitmapImageRep's imageRepWithData:(sheet's TIFFRepresentation())
-		set png to bits's representationUsingType:4 |properties|:(current application's NSDictionary's dictionary())
-		png's writeToFile:pngPath atomically:true
-		set testReport to testReport & "sheet: " & pngPath & linefeed
-	on error msg number n
-		set testReport to testReport & "SHEET ERROR: " & msg & " (" & n & ")" & linefeed
-	end try
-end saveSheet
-
-on whitened(pic)
-	set picSize to pic's |size|()
-	set pw to (width of picSize) as real
-	set ph to (height of picSize) as real
-	set copyPic to current application's NSImage's alloc()'s initWithSize:(current application's NSMakeSize(pw, ph))
-	copyPic's lockFocus()
-	pic's drawInRect:(current application's NSMakeRect(0, 0, pw, ph))
-	(current application's NSColor's whiteColor())'s setFill()
-	current application's NSRectFillUsingOperation(current application's NSMakeRect(0, 0, pw, ph), 3) -- keep the shape, change the ink
-	copyPic's unlockFocus()
-	return copyPic
-end whitened
-
-on clickAll()
-	set n to (trayMenu's numberOfItems()) as integer
-	repeat with i from 0 to (n - 1)
-		set mi to (trayMenu's itemAtIndex:i)
-		set chosen to my asText(mi's representedObject())
-		if chosen is not "" and ((mi's isEnabled()) as boolean) then
-			set testReport to testReport & "click: " & chosen & linefeed
-			(current application's NSApp's sendAction:"menuAction:" |to|:(mi's |target|()) |from|:mi)
-		end if
-	end repeat
-end clickAll
+-- They live in selftest.applescript (Dec 17, 2026), joined after this file and panel.applescript only for the
+-- self-test, so the app's own source keeps room below the compiler's ceiling (README, "The size limit").
+-- The app is never started with --selftest or --drawtest; were it, it would say it does not know those handlers.

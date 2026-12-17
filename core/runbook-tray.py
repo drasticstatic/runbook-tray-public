@@ -6,6 +6,7 @@
     runbook-tray.py doctor --config FILE                         check the config and say what the tray would run; runs nothing
     runbook-tray.py stamp  --source FILE KEY=VALUE ...           print the applet's source with its @@KEY@@ marks filled (build.sh)
     runbook-tray.py --version                                    print the tray's version (the package is named with it)
+    runbook-tray.py act runbook-tray-demo --config FILE --state DIR   the help card's "Try the demo tray": start the demo tray
 
 The tray itself (tray.applescript, compiled by build.sh) only draws. What it shows is decided here, so it can be
 tested without a screen: runbook-tray.selftest.sh.
@@ -27,7 +28,8 @@ and a row with no family, stay where they are.
 With "machine": true in the config, the menu also carries a section on this Mac itself: memory, swap, processor and
 disk as meters, the last hour of memory as a small line, and which apps hold the most memory. It reads sysctl,
 vm_stat, top and ps, names apps only (never their arguments), and keeps its samples in DIR/history.json (six hours)
-and one line a minute in DIR/days/<date>.csv, which nothing removes: a record of each working day.
+and one line a minute in DIR/days/<date>.csv: a record of each working day, the newest 366 days kept (about 150 KB
+a day, so about 55 MB at most).
 
 With "layout": "wide" the menu has two columns under the one button, and the button shows two things. What goes on
 the left is named in the config: "left": {"title": ..., "symbol": ..., "groups": [status group names],
@@ -106,7 +108,7 @@ import time
 
 # The tray's version (Dec 13, 2026: the first public copy). The minor number follows menu.json's newest contract
 # version (CONTRACT.md); the last number counts changes that leave the contract alone. core/CHANGELOG.md says why.
-VERSION = "0.5.1"
+VERSION = "0.5.2"
 
 STATES = ("good", "look", "bad", "off", "unknown")
 # state -> (SF Symbol, tint, mark used where a symbol cannot be drawn). Shape and colour both carry the state.
@@ -121,6 +123,9 @@ BAR_SYMBOL = "checklist"
 DEFAULT_PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 DEFAULT_OPENER = ["/usr/bin/open"]
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
+# The one entry id the tray keeps for itself (Dec 17, 2026): the help card's "Try the demo tray". A config may not use it.
+DEMO_ID = "runbook-tray-demo"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL_RE = re.compile(r"^[a-z][a-z0-9+.-]*://")
 MARK_RE = re.compile(r"@@([A-Z_]+)@@")
 RUNNER_RE = re.compile(r"^(sh|bash|zsh|dash|python[\d.]*|node|ruby|perl|osascript)$")
@@ -153,6 +158,9 @@ TINT_RANK = {"none": 0, "amber": 1, "red": 2}
 ALIASES = {"com.apple.WebKit.WebContent": "WebKit web content", "com.apple.WebKit.GPU": "WebKit graphics",
            "com.apple.WebKit.Networking": "WebKit networking"}
 HISTORY_SECONDS = 6 * 3600
+# What the tray writes stays small (Dec 17, 2026: "most people don't have over 1TB"). README.md, "Footprint", has the numbers.
+DAYS_KEPT = 366               # days/<date>.csv: one file a day, about 150 KB; the newest 366 are kept
+LOG_KEPT = 256 * 1024         # tray.log turns over into tray.log.1 past this, so the two together stay under 512 KB
 DAY_HEADER = ("time,memory_used_gb,memory_total_gb,pressure,available_percent,swap_gb,app_gb,wired_gb,compressed_gb,"
               "held_in_compressed_gb,cached_gb,free_gb,processor_busy_percent,load_1m")
 # Memory's parts are told apart by hue, never by a state colour: amber, red and green stay with state. Each is
@@ -560,6 +568,8 @@ def load_config(path):
             raise ConfigError(f"{where}: id must be lower-case letters, digits and hyphens, at most 40")
         if ident in seen:
             raise ConfigError(f"{where}: the id {ident!r} is used twice")
+        if ident == DEMO_ID:
+            raise ConfigError(f"{where}: the id {DEMO_ID!r} is the tray's own (its help card's demo); choose another")
         seen.add(ident)
         where = f"entry {ident!r}"
         if not isinstance(title, str) or not title.strip() or len(title) > 80:
@@ -814,13 +824,32 @@ def day_line(mem, busy, now):
 
 
 def keep_day(state_dir, line, now):
-    """Add the line to today's file, starting the file with its header. Nothing here removes a day."""
-    path = os.path.join(ensure_dir(os.path.join(state_dir, "days")), f"{datetime.datetime.fromtimestamp(now):%Y-%m-%d}.csv")
+    """Add the line to today's file, starting the file with its header. When a new day's file starts, the oldest days
+    past DAYS_KEPT are removed, so the folder holds about a year at most."""
+    days = ensure_dir(os.path.join(state_dir, "days"))
+    path = os.path.join(days, f"{datetime.datetime.fromtimestamp(now):%Y-%m-%d}.csv")
     new = not os.path.exists(path)
     with open(path, "a", encoding="utf-8") as fh:
         if new:
             fh.write(DAY_HEADER + "\n")
         fh.write(line + "\n")
+    if new:
+        old = sorted(n for n in os.listdir(days) if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.csv", n))
+        for name in old[:max(0, len(old) - DAYS_KEPT)]:
+            try:
+                os.remove(os.path.join(days, name))
+            except OSError:
+                pass
+
+
+def keep_log_small(state_dir):
+    """tray.log (the shell's own notes) turns over into tray.log.1 once it passes LOG_KEPT; the older .1 gives way."""
+    path = os.path.join(state_dir, "tray.log")
+    try:
+        if os.path.getsize(path) > LOG_KEPT:
+            os.replace(path, path + ".1")
+    except OSError:
+        pass
 
 
 def disk_facts(df_text):
@@ -1382,9 +1411,83 @@ def cmd_render(args):
     write_json(os.path.join(state_dir, "menu.json"), model)
     if status is not None:
         write_json(os.path.join(state_dir, "status.json"), status)
+    keep_log_small(state_dir)
+    write_about(args.config, state_dir, model)
     if args.print:
         print(as_text(model))
     return 0 if status is not None and model["bar"]["text"] == "" else 1
+
+
+def demo_script():
+    """The demo tray's start script in this copy (RUNBOOK_TRAY_DEMO_SCRIPT for the self-test), or None."""
+    path = os.environ.get("RUNBOOK_TRAY_DEMO_SCRIPT") or os.path.join(ROOT, "examples", "demo", "start-demo.sh")
+    return path if os.path.isfile(path) else None
+
+
+def demo_entry():
+    """The help card's "Try the demo tray", run like any entry: its output and its last line are kept in actions/."""
+    script = demo_script()
+    if script is None:
+        return None
+    return {"id": DEMO_ID, "title": "Try the demo tray", "kind": "command", "command": ["/bin/sh", script, "--from-tray"],
+            "timeout": 600, "summary": "last-line", "ok": [0]}
+
+
+def footprint(state_dir):
+    """What this tray keeps in its state folder, by part: (label, files, bytes). Read with stat only."""
+    parts = {"menu, check and history": 0, "log": 0, "each entry's last output": 0, "day files": 0, "earlier builds": 0,
+             "the last build's source": 0, "other": 0}
+    counts = dict.fromkeys(parts, 0)
+    for d, _, names in os.walk(state_dir):
+        rel = os.path.relpath(d, state_dir).split(os.sep)[0]
+        for n in names:
+            try:
+                size = os.lstat(os.path.join(d, n)).st_size
+            except OSError:
+                continue
+            part = ("day files" if rel == "days" else "earlier builds" if rel == "previous-builds"
+                    else "each entry's last output" if rel == "actions" else "log" if n.startswith("tray.log")
+                    else "the last build's source" if n.startswith("last-build.")
+                    else "menu, check and history" if n in ("menu.json", "status.json", "history.json", "processes.json", "about.json")
+                    else "other")
+            parts[part] += size
+            counts[part] += 1
+    return [(k, counts[k], v) for k, v in parts.items() if counts[k]]
+
+
+def write_about(config_path, state_dir, model):
+    """about.json beside menu.json: the words of the help card ("About and help..." in the menu), which the shell
+    shows as a question whose yes is "Try the demo tray". Not part of menu.json, so the menu's digests are untouched."""
+    def size(b):
+        return f"{b / 1048576:.1f} MB" if b >= 1048576 else f"{max(1, round(b / 1024))} KB"
+    parts = footprint(state_dir)
+    total = sum(b for _, _, b in parts)
+    newest = max(int(x) for x in re.findall(r'model\["version"\] = (\d+)', open(os.path.abspath(__file__), encoding="utf-8").read()) or [1])
+    script = demo_script()
+    lines = [
+        f"Version {VERSION}. This menu is written in contract version {model.get('version', 1)}; this core writes up to {newest}.",
+        "The button: its picture and a count. Plain when all is good; amber or red, with how many need a look. A group with "
+        "its own part of the button has its own picture and count.",
+        "A row: a tick is good, a triangle needs a look, an octagon is bad, a grey dash is off, a question mark could not be "
+        "told. Off and unknown rows are shown and never counted.",
+        "An entry runs only what your config names. One with a question asks first; one that only tells runs nothing.",
+        f"Your config: {config_path}. It is read at every check: after an edit, choose Refresh now.",
+        f"What it writes: {state_dir} holds {size(total)} now ("
+        + "; ".join(f"{label} {size(b)}" for label, _, b in parts)
+        + f"). The day files keep the newest {DAYS_KEPT}, the log turns over at {LOG_KEPT // 1024} KB, five earlier builds "
+        "are kept, and the rest is written over each minute. Nothing is sent anywhere.",
+        f"How to: {os.path.join(ROOT, 'walkthroughs', 'GETTING-STARTED.md')}, and SOP-IT-100 beside it.",
+    ]
+    about = {"title": f"Runbook Tray {VERSION}", "version": VERSION, "contract": newest, "menu_version": model.get("version", 1),
+             "config": config_path, "state": state_dir, "docs": os.path.join(ROOT, "walkthroughs"),
+             "footprint": [{"part": label, "files": n, "bytes": b} for label, n, b in parts], "lines": lines}
+    if script:
+        lines.append("The demo tray has made-up rows, every part of the panel and folders of its own: it never touches "
+                     "this tray's files. The first time, it is built, which takes about a minute.")
+        about.update(demo=script, button="Try the demo tray", copy=f"sh {script}")
+    else:
+        about.update(button="OK")
+    write_json(os.path.join(state_dir, "about.json"), about)
 
 
 def cmd_act(args):
@@ -1395,6 +1498,11 @@ def cmd_act(args):
         print(f"runbook-tray: {exc}", file=sys.stderr)
         return 2
     entry = next((e for e in cfg["entries"] if e.get("id") == args.id), None)
+    if entry is None and args.id == DEMO_ID and args.row is None and args.date is None:
+        entry = demo_entry()
+        if entry is None:
+            print("runbook-tray: the demo tray is not in this copy (examples/demo/start-demo.sh)", file=sys.stderr)
+            return 2
     if entry is None:
         print(f"runbook-tray: the config has no entry {args.id!r}", file=sys.stderr)
         return 2
