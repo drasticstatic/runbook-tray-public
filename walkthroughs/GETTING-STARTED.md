@@ -319,7 +319,7 @@ Said in general words, so you can see what the tray is for.
   rows; the tray shows them as ticks.
 - **A clock for each account that must be used within a number of days.** Some accounts close when they sit idle too
   long. Each one is a row that says how many days are left, soonest first, with a button that stamps the day it was
-  used.
+  used. [The inactivity clock](INACTIVITY-CLOCK.md) says how it works and gives you a small one to make.
 - **A pause button for a scheduled job, which asks first.** One entry stops a job that runs on a timer, after a
   question that says exactly what it will and will not do. A second one puts it back.
 - **A usage meter.** One line on the button, and a page, saying how much of an allowance the day's runs have used.

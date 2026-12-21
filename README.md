@@ -43,7 +43,7 @@ build would do, writing nothing. The walkthrough takes it from there.
 
 | Path | What |
 |---|---|
-| [`walkthroughs/`](walkthroughs/) | [`GETTING-STARTED.md`](walkthroughs/GETTING-STARTED.md), the friendly way in, and [`SOP-IT-100`](walkthroughs/SOP-IT-100-install-the-runbook-tray.md), the procedure |
+| [`walkthroughs/`](walkthroughs/) | [`GETTING-STARTED.md`](walkthroughs/GETTING-STARTED.md), the friendly way in; [`SOP-IT-100`](walkthroughs/SOP-IT-100-install-the-runbook-tray.md), the procedure; and [`INACTIVITY-CLOCK.md`](walkthroughs/INACTIVITY-CLOCK.md), a worked example: how many days each trading account has left before it is closed for inactivity |
 | [`core/`](core/) | `runbook-tray.py`, which reads your config, runs your checks and decides every word and colour; its self-test; a Python status command to start from |
 | [`shells/applescript/`](shells/applescript/) | The menu-bar app's source and `build.sh`, which compiles it and signs it for your Mac only |
 | [`examples/`](examples/) | The first tray (three small files, nothing of anyone's in them), a fuller config, and [`demo/`](examples/demo/): the demo tray, with made-up rows and every part of the panel (`sh examples/demo/start-demo.sh`) |

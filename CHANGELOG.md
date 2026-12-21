@@ -64,6 +64,9 @@ version 5: what is new sits beside `menu.json`, not in it.
   `shells/applescript/selftest.applescript`, joined only for the tests. The app's script compiles to about 760 KB, far
   from where the compiler stops (about 945 KB, measured); the build refuses past 900 KB and says why.
 - **Temp folders:** the build and `make-demo.py` remove theirs after a finished run, and say so.
+- **Dec 21, a walkthrough** (words only, after the release, so it is in this repository and not in the 0.5.2 zip):
+  [`walkthroughs/INACTIVITY-CLOCK.md`](walkthroughs/INACTIVITY-CLOCK.md), how the author's clock for trading accounts
+  that close when they sit idle works, with a small one to make yourself.
 
 ## v0.5.1 · 2026-12-14 · Published
 
