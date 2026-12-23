@@ -9,7 +9,7 @@
 
 *A small item in your Mac's menu bar that shows the checks you choose, and keeps a few of your own buttons one click away.*
 
-![Version](https://img.shields.io/badge/Version-0.5.2-800020?style=flat-square)
+![Version](https://img.shields.io/badge/Version-0.5.3-800020?style=flat-square)
 ![Platform](https://img.shields.io/badge/macOS-menu_bar-5c1a2b?style=flat-square)
 [![Licence: MIT](https://img.shields.io/badge/Licence-MIT-1a1a2e?style=flat-square)](./LICENSE)
 ![Account](https://img.shields.io/badge/Account-none-1a1a2e?style=flat-square)
@@ -31,7 +31,7 @@
 
 ```sh
 cd ~/runbook-tray                                    # wherever you put this folder; the app will remember it
-python3 -I core/runbook-tray.py --version            # runbook-tray 0.5.2
+python3 -I core/runbook-tray.py --version            # runbook-tray 0.5.3
 mkdir -p ~/Runbook-Tray-Try && cp examples/first-tray.* examples/first-tray-*.sh ~/Runbook-Tray-Try/
 python3 -I core/runbook-tray.py doctor --config ~/Runbook-Tray-Try/first-tray.config.json   # runs nothing; ends "the config is usable"
 ```
@@ -50,7 +50,7 @@ build would do, writing nothing. The walkthrough takes it from there.
 | [`CONTRACT.md`](CONTRACT.md) | `menu.json` and `act ID`: the one interface between the core and any app that draws it |
 | [`shells/drawer/`](shells/drawer/) | The drawer, a web page drawn from the same menu: what the desktop app will feel like. [`demo/`](shells/drawer/demo/index.html) has the first tray in it; it only reads |
 | [`CHANGELOG.md`](CHANGELOG.md) | Every version, newest first, back to the first design; each has a [release](https://github.com/drasticstatic/runbook-tray-public/releases) |
-| [`index.html`](index.html), [`assets/`](assets/) | The project's page, the banner, the icons and a still of the author's recording |
+| [`index.html`](index.html), [`assets/`](assets/) | The project's page, the banner, the icons, a picture of the demo tray and a still of the author's recording |
 
 ## <img src="assets/icons/lock.svg" width="24" height="24" alt=""> What it keeps to
 
@@ -69,7 +69,7 @@ Measured on Dec 17, 2026 on the author's Mac (Apple silicon, macOS 15.4.1), with
 
 | What | How much | How it stays small |
 |---|---|---|
-| The app, `~/Applications/Runbook Tray.app` | 1.1 MB on disk; its script about 760 KB compiled | One app; a build moves the one before into `previous-builds/` |
+| The app, `~/Applications/Runbook Tray.app` | 1.1 MB on disk; its script about 820 KB compiled | One app; a build moves the one before into `previous-builds/` |
 | Its memory | 17 to 42 MB resident (two readings on Dec 17, after two to three days running) | A menu-bar app with no window; nothing kept in memory but the menu |
 | The check, once a minute | The core runs for under a tenth of a second and peaks at about 23 MB, then exits | Nothing stays running between checks |
 | `menu.json`, `status.json`, `about.json`, `processes.json` | About 60 KB together | Written over at every check |

@@ -108,7 +108,7 @@ import time
 
 # The tray's version (Dec 13, 2026: the first public copy). The minor number follows menu.json's newest contract
 # version (CONTRACT.md); the last number counts changes that leave the contract alone. core/CHANGELOG.md says why.
-VERSION = "0.5.2"
+VERSION = "0.5.3"
 
 STATES = ("good", "look", "bad", "off", "unknown")
 # state -> (SF Symbol, tint, mark used where a symbol cannot be drawn). Shape and colour both carry the state.
@@ -186,6 +186,10 @@ def one_line(text, limit):
     """Any value as one line of printable text, cut to limit characters."""
     flat = " ".join("".join(ch if ch.isprintable() else " " for ch in str(text)).split())
     return flat if len(flat) <= limit else flat[: limit - 1].rstrip() + "…"
+
+
+# A row's detail is kept whole. The limit only stops a runaway check; at 300 it cut the clocks' rows (Dec 22, 2026).
+DETAIL_LIMIT = 4000
 
 
 def home(text):
@@ -409,7 +413,7 @@ def facts_of(data):
         if not isinstance(said, dict):
             continue
         row = {}
-        for key, limit in (("detail", 300), ("aside", 40)):
+        for key, limit in (("detail", DETAIL_LIMIT), ("aside", 40)):
             if isinstance(said.get(key), str) and one_line(said[key], limit):
                 row[key] = one_line(said[key], limit)
         if said.get("offer") is False:
@@ -667,9 +671,9 @@ def read_status(cfg):
     for row in data["rows"]:
         if not isinstance(row, dict) or not one_line(row.get("name", ""), 80):
             continue
-        state, detail = row.get("state"), one_line(row.get("detail", ""), 300)
+        state, detail = row.get("state"), one_line(row.get("detail", ""), DETAIL_LIMIT)
         if state not in STATES:
-            detail, state = one_line(f"state {state!r} is not one the tray knows; {detail}", 300), "look"
+            detail, state = one_line(f"state {state!r} is not one the tray knows; {detail}", DETAIL_LIMIT), "look"
         tidy = {"name": one_line(row["name"], 80), "state": state, "detail": detail,
                 "group": one_line(row.get("group", ""), 60), "counted": row.get("counted") is not False}
         family = one_line(row.get("family", ""), 60) if isinstance(row.get("family"), str) else ""

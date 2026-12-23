@@ -157,8 +157,10 @@ Not a word of `menu.json`, so no version of it changes and the digests stay as t
 States: `good`, `look`, `bad`, `off`, `unknown`. Tints are names the core chose (e.g. `blue`); a shell maps them to
 its own palette in light and dark.
 
-A `subtitle` is the whole detail, up to 300 characters (an entry's last line was cut at 100 or 120 before Dec 8,
-2026). A shell that cannot show it all shows what fits and gives the whole as a tooltip.
+A `subtitle` is the whole detail. A row's detail (the check's own, or its entry's facts) is up to 4,000 characters since
+Dec 22, 2026; before that it was cut at 300, with "…". An entry's last line, a feed's line and a problem's are still up to
+300. A shell that cannot show it all shows what fits and gives the whole as a tooltip, in lines: a detail's parts are
+joined with " · ", so one part a line, and a long part broken between words. No word is dropped or changed.
 
 ## History
 
@@ -169,4 +171,5 @@ A `subtitle` is the whole detail, up to 300 characters (an entry's last line was
 | 3 | 2026-12-11 | `bar.segments`, `kind: "note"`, `notice` and `offer` on an action, `board: "panel"` (asked for on Dec 11: the menu bar in three parts, a different alert when there is nothing to pause or resume, an offer to resume after a restart, the board in a panel). Written as version 3 only when one of them is used, and only in the wide layout. Config: `groups`, `left.feed`, `board`, an entry's `open_with`, `{date:FORM}` |
 | 4 | 2026-12-12 | `each` on a group, and `act ID --row NAME --date DAY` (asked for on Dec 12: the card of a group's rows offers the entry on each row). Written as version 4 only when an entry's config has `each`, and only in the wide layout |
 | 5 | 2026-12-12 | `pick` on an action, and `act ID --row A --row B --date DAY` (asked for on Dec 12: the entry itself opens the same card of rows to tick, in place of macOS's own list). Written as version 5 only when an entry's `each` has `pick`, only in the wide layout, and only when the check printed the group |
+| 5 | 2026-12-22 | No new word. A row's `subtitle` may be up to 4,000 characters (it was 300). A menu whose details are all shorter is written byte for byte as before. An older shell draws the longer ones and cuts what it cannot show |
 | 5 | 2026-12-17 | No new word. `about.json` beside `menu.json` (the help card) and `act runbook-tray-demo` (the demo tray), both outside `menu.json` |

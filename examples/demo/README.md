@@ -16,6 +16,10 @@ same script.
 folder (`~/Library/Application Support/Runbook Tray Demo/`) and its own folder of scripts and pretend files
 (`~/Runbook-Tray-Demo/`: `pretend-job.txt`, one word; `practice-ledger.txt`, one line each time you mark an account).
 
+**Its days left are for show.** The demo counts plain days: it can name a weekend, a closed day or a day that closes
+early. For a clock to rely on, start from [the inactivity clock](../../walkthroughs/INACTIVITY-CLOCK.md), which steps back
+from all three.
+
 **To remove it:** quit it from its own menu, then move those three to the Bin.
 
 | File | What |

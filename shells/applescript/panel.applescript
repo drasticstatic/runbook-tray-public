@@ -35,6 +35,10 @@
 --               kept. Yes gives every row ticked to the entry in one act (act ID --row A --row B --date DAY). One
 --               row ticked is asked with that row's own question. Where the panel does not have the button, the
 --               entry runs as before, and its own command shows macOS's list.
+--   the whole line  (Dec 22, 2026) beneath the picker's rows, the row clicked, or reached with Up and Down, is shown
+--               whole: its name, its detail one part a line, to select, and a Copy button. In a group's card a click on
+--               a row opens the picker with that row shown (not ticked); Cancel and Escape go back to the group. The
+--               question for one row holds that row's whole line too.
 --
 -- The seams, called by tray.applescript:
 --   panelSync()                      takes the button for the panel, or gives it back to the menu. True when it has it.
@@ -96,6 +100,12 @@ property cardTicked : {} -- the names of the rows ticked in the picker
 property cardBoxes : {} -- the picker's tick boxes, one for each row of cardItems (missing value where none)
 property cardPickToday : missing value -- the picker's two buttons that ask, on only when something is ticked
 property cardPickDate : missing value
+property cardPicked : "" -- the name of the row whose whole line the picker shows
+property cardWanted : "" -- the row the picker is to show when it opens (a click in a group's card)
+property cardWholeHead : missing value -- the picker's part beneath the rows: the name, the whole line, its Copy button
+property cardWholeText : missing value
+property cardWholeCopy : missing value
+property cardAskRow : missing value -- the one row the question being drawn is about: its whole line goes in the card
 property cardSaidLines : {} -- the lines of the picker's last question (the drawing test reads them)
 
 -- ---------- the seams ----------
@@ -245,6 +255,7 @@ on panelPick(chosen, spec)
 		set cardCat to "clocks"
 		set cardItems to my soonestFirst(cardLaid)
 		set cardTicked to {}
+		set cardPicked to cardWanted
 		my panelDrawPickCard()
 		return true
 	on error msg number n
@@ -252,6 +263,36 @@ on panelPick(chosen, spec)
 		return false
 	end try
 end panelPick
+
+-- A row of a group's card was chosen: the picker, with that row shown and nothing ticked, so that reading a line is
+-- not a step towards stamping it. Where the entry has no picker, the question for that row, as before.
+on panelRowChosen(idx)
+	set entry to my actionFor(my textOf(cardEach, "id", ""))
+	set pickSpec to missing value
+	if entry is not missing value then set pickSpec to entry's objectForKey:"pick"
+	if pickSpec is not missing value then
+		set was to {ctItems:cardLaid, ctTitle:cardTitle, ctSub:cardSub, ctEach:cardEach}
+		set shownItems to cardItems
+		set trail to cardTrail
+		set wasCat to cardCat
+		set cardWanted to my textOf(item idx of cardItems, "title", "")
+		set took to my panelPick(my textOf(cardEach, "id", ""), pickSpec)
+		set cardWanted to ""
+		if took then
+			set cardTrail to trail & {was}
+			return
+		end if
+		-- not drawn: everything as it was, so the question below is about the row that was chosen
+		set cardLaid to ctItems of was
+		set cardTitle to ctTitle of was
+		set cardSub to ctSub of was
+		set cardEach to ctEach of was
+		set cardItems to shownItems
+		set cardTrail to trail
+		set cardCat to wasCat
+	end if
+	my panelAskStamp(idx, false)
+end panelRowChosen
 
 on panelClose()
 	set cardSticky to false
@@ -407,6 +448,7 @@ on panelWindow(w, h, level)
 	win's setLevel:level
 	win's setCollectionBehavior:257
 	win's setHidesOnDeactivate:false
+	win's setAllowsToolTipsWhenApplicationIsInactive:true -- the tray is never the front app
 	win's setReleasedWhenClosed:false
 	win's setBecomesKeyOnlyIfNeeded:false
 	win's setBackgroundColor:(my panelColour("ground"))
@@ -708,7 +750,7 @@ on panelChoose(theKey)
 	else if theKey starts with "group:" then
 		my panelOpenGroup(theKey)
 	else if theKey starts with "stamp:today:" then
-		my panelAskStamp((text 13 thru -1 of theKey) as integer, false)
+		my panelRowChosen((text 13 thru -1 of theKey) as integer)
 	else if theKey starts with "tick:" then
 		my panelPickToggle((text 6 thru -1 of theKey) as integer)
 	else if theKey is "foot:refresh" then
@@ -746,7 +788,7 @@ on panelPill:sender
 		else if theKey is "pill:pick:date" then
 			my panelPickAsk(true)
 		else if theKey is "pill:pick:cancel" then
-			my panelCloseCard(true)
+			my panelPickLeave()
 		else if theKey is "pill:copy" then
 			my copyTheLine:sender
 		end if
@@ -781,12 +823,14 @@ on panelKeyDo(keyWord, which)
 			set sel to sel + 1
 			if sel > n then set sel to 1
 			my panelLight(which, sel)
+			my panelPickFollow()
 		end if
 	else if keyWord is "up" then
 		if n > 0 then
 			set sel to sel - 1
 			if sel < 1 then set sel to n
 			my panelLight(which, sel)
+			my panelPickFollow()
 		end if
 	else if keyWord is "left" or keyWord is "right" then
 		if which is "card" then
@@ -826,7 +870,7 @@ on panelKeyDo(keyWord, which)
 		end if
 	else if keyWord is "escape" then
 		if which is "card" then
-			if cardKind is "group" and (count of cardTrail) > 0 then
+			if cardKind is in {"group", "pick"} and (count of cardTrail) > 0 then
 				my panelBack()
 			else if not cardSticky then
 				my panelCloseCard(true)
@@ -935,6 +979,7 @@ on panelDrawGroupCardNow()
 	doc's addSubview:headLabel
 	set subLabel to my boardLabel(cardSub, 12, false, current application's NSColor's secondaryLabelColor())
 	subLabel's setFrame:(current application's NSMakeRect(pad, docH - 53, innerW, 16))
+	subLabel's setToolTip:(my tipLines(cardSub, 90))
 	doc's addSubview:subLabel
 	set pillX to cardW - pad
 	if (count of cardTrail) > 0 then
@@ -975,6 +1020,7 @@ on panelDrawGroupCardNow()
 				(cover's setTitle:"")
 				(cover's setIdentifier:("stamp:today:" & (i as text)))
 				(cover's setAccessibilityLabel:(todayWord & ": " & (my textOf(item i of cardItems, "title", ""))))
+				(cover's setToolTip:(my rowTip(oneRow)))
 				(cover's setFrame:(current application's NSMakeRect(pad, y - rowTall + 2, innerW, rowTall - 2)))
 				(doc's addSubview:cover)
 				(doc's addSubview:(my panelPillButton(todayWord, "pill:today:" & (i as text), pad + innerW - 208, y - 23, 104)))
@@ -984,7 +1030,7 @@ on panelDrawGroupCardNow()
 		end repeat
 	end if
 	set hint to "Up and Down move · Return chooses · Esc closes"
-	if canStamp then set hint to "Each account has its own two buttons. Nothing is written before you say so."
+	if canStamp then set hint to "Click an account to read its whole line, or use its two buttons. Nothing is written before you say so."
 	set hintLabel to my boardLabel(hint, 11, false, current application's NSColor's secondaryLabelColor())
 	hintLabel's setFrame:(current application's NSMakeRect(pad, 8, innerW, 15))
 	doc's addSubview:hintLabel
@@ -1030,8 +1076,10 @@ on panelAskCard(askKind, askTitle, lineList, yesWord, noWord, lineToCopy, withPi
 	set cardBuilding to true
 	try
 		my panelAskCardNow(askKind, askTitle, lineList, yesWord, noWord, lineToCopy, withPicker)
+		set cardAskRow to missing value
 		set cardBuilding to false
 	on error msg number n
+		set cardAskRow to missing value
 		set cardBuilding to false
 		error msg number n
 	end try
@@ -1061,6 +1109,21 @@ on panelAskCardNow(askKind, askTitle, lineList, yesWord, noWord, lineToCopy, wit
 		set linesH to linesH + lineTall
 	end repeat
 	set extraH to 0
+	-- the question for one row: the row's whole line, to read, select and copy
+	set wholeLabel to missing value
+	if cardAskRow is not missing value then
+		set wholeSub to my textOf(cardAskRow, "subtitle", "")
+		if wholeSub is not "" then
+			set wholeLabel to current application's NSTextField's wrappingLabelWithString:(my tipLines(wholeSub, 0))
+			wholeLabel's setFont:(current application's NSFont's systemFontOfSize:11)
+			wholeLabel's setTextColor:(current application's NSColor's secondaryLabelColor())
+			wholeLabel's setSelectable:true
+			set fitted to (wholeLabel's cell()'s cellSizeForBounds:(current application's NSMakeRect(0, 0, innerW - 84, 10000)))
+			set wholeTall to (height of fitted) as real
+			if wholeTall < 22 then set wholeTall to 22
+			set extraH to extraH + wholeTall + 14
+		end if
+	end if
 	if lineToCopy is not "" then set extraH to extraH + 36
 	if withPicker then set extraH to extraH + 38
 	set docH to pad + 24 + 10 + linesH + extraH + 14 + 30 + pad
@@ -1087,6 +1150,13 @@ on panelAskCardNow(askKind, askTitle, lineList, yesWord, noWord, lineToCopy, wit
 		doc's addSubview:lineField
 		doc's addSubview:(my panelPillButton("Copy", "pill:copy", cardW - pad - 76, y - 32, 76))
 		set y to y - 36
+	end if
+	if wholeLabel is not missing value then
+		set copyText to (my textOf(cardAskRow, "title", "")) & linefeed & wholeSub
+		wholeLabel's setFrame:(current application's NSMakeRect(pad, y - 6 - wholeTall, innerW - 84, wholeTall))
+		doc's addSubview:wholeLabel
+		doc's addSubview:(my panelPillButton("Copy", "pill:copy", cardW - pad - 76, y - 28, 76))
+		set y to y - wholeTall - 14
 	end if
 	if withPicker then
 		set cardPicker to current application's NSDatePicker's alloc()'s initWithFrame:(current application's NSMakeRect(pad, y - 30, 150, 24))
@@ -1217,6 +1287,7 @@ on panelAskStamp(idx, withPicker)
 	repeat with oneLine in lineList
 		set end of filledLines to my panelFill(oneLine as text, cardRowName, dayWords)
 	end repeat
+	set cardAskRow to theItem
 	my panelAskCard("stamp", my panelFill(askTitle, cardRowName, dayWords), filledLines, yesWord, "Cancel", "", withPicker)
 end panelAskStamp
 
@@ -1243,7 +1314,8 @@ end panelDrawPickCard
 
 -- The card: the entry's title and its lines, a rule, then every row with its tick (none where the entry is not
 -- offered), its state, its name and one line of its words; at the foot a hint, Cancel, Another date and the entry's
--- own word for today, as the panel's small buttons. A cover over each row that can be ticked is that row of the
+-- own word for today, as the panel's small buttons. Between the rows and the foot, the whole line of the row chosen.
+-- When the card would be taller than the screen the rows alone scroll, so that part and the buttons stay in sight. A cover over each row that can be ticked is that row of the
 -- panel: it lights under the pointer and the keys, and a click or Return on it ticks or unticks the row.
 on panelDrawPickCardNow()
 	set cardKind to "pick"
@@ -1257,7 +1329,22 @@ on panelDrawPickCardNow()
 	set detailLines to 1
 	set rows to my columnRows(cardItems, 574, "", "P")
 	set detailLines to 3
-	set docH to 58 + (my rowsHeight(rows)) + 64
+	set listH to (my rowsHeight(rows)) + 4
+	-- the part beneath the rows is as tall as the longest line needs, up to 170 points; past that it scrolls
+	set wholeH to 30
+	set measure to current application's NSTextField's wrappingLabelWithString:""
+	measure's setFont:(current application's NSFont's systemFontOfSize:12)
+	repeat with oneRow in cardItems
+		(measure's setStringValue:(my tipLines(my textOf(contents of oneRow, "subtitle", ""), 0)))
+		set fitted to (measure's cell()'s cellSizeForBounds:(current application's NSMakeRect(0, 0, 592, 10000)))
+		if ((height of fitted) as real) + 4 > wholeH then set wholeH to ((height of fitted) as real) + 4
+	end repeat
+	if wholeH > 170 then set wholeH to 170
+	set lowerH to wholeH + 36 -- its rule, its name and Copy
+	set shownH to (item 2 of item 2 of (my panelScreenFrame())) - 120 - 58 - 62 - lowerH
+	if shownH < 160 then set shownH to 160
+	if shownH > listH then set shownH to listH
+	set docH to 58 + shownH + lowerH + 62
 	set doc to current application's NSView's alloc()'s initWithFrame:(current application's NSMakeRect(0, 0, 640, docH))
 	set headLabel to my boardLabelWeighted(cardTitle, 15, 0.3, current application's NSColor's labelColor())
 	headLabel's setFrame:(current application's NSMakeRect(20, docH - 36, 600, 20))
@@ -1267,9 +1354,10 @@ on panelDrawPickCardNow()
 	subLabel's setFrame:(current application's NSMakeRect(20, docH - 53, 600, 16))
 	doc's addSubview:subLabel
 	doc's addSubview:(my panelRule(20, docH - 57, 600, 1))
-	my placeRows(doc, rows, 46, docH - 62)
+	set listDoc to current application's NSView's alloc()'s initWithFrame:(current application's NSMakeRect(0, 0, 640, listH))
+	my placeRows(listDoc, rows, 46, listH - 4)
 	set cardBoxes to {}
-	set y to docH - 62
+	set y to listH - 4
 	repeat with i from 1 to (count of rows)
 		set rowTall to rowH of (item i of rows)
 		set rowName to my textOf(item i of cardItems, "title", "")
@@ -1278,20 +1366,52 @@ on panelDrawPickCardNow()
 			set tickBox to (current application's NSButton's checkboxWithTitle:"" target:(missing value) action:(missing value))
 			(tickBox's setFrame:(current application's NSMakeRect(22, y - 19, 20, 18)))
 			if cardTicked contains rowName then (tickBox's setState:1)
-			(doc's addSubview:tickBox)
+			(listDoc's addSubview:tickBox)
 			-- the cover over the whole row, the tick too: a click anywhere on the row ticks it
 			set cover to (current application's NSButton's buttonWithTitle:"" target:me action:"panelPress:")
 			(cover's setBordered:false)
 			(cover's setIdentifier:("tick:" & (i as text)))
 			(cover's setAccessibilityLabel:rowName)
+			(cover's setToolTip:(my rowTip(item i of cardItems)))
 			(cover's setFrame:(current application's NSMakeRect(20, y - rowTall + 2, 600, rowTall - 2)))
-			(doc's addSubview:cover)
+			(listDoc's addSubview:cover)
 		end if
 		set end of cardBoxes to tickBox
 		set y to y - rowTall
 	end repeat
+	set listBox to listDoc
+	if shownH < listH then
+		set listBox to current application's NSScrollView's alloc()'s initWithFrame:(current application's NSMakeRect(0, 0, 640, shownH))
+		listBox's setHasVerticalScroller:true
+		listBox's setDrawsBackground:false
+		listBox's setBorderType:0
+		listBox's setDocumentView:listDoc
+		listDoc's scrollPoint:(current application's NSMakePoint(0, listH - shownH))
+	end if
+	listBox's setFrameOrigin:(current application's NSMakePoint(0, 62 + lowerH))
+	doc's addSubview:listBox
+	doc's addSubview:(my panelRule(20, 60 + lowerH, 600, 1))
+	set cardWholeHead to my boardLabelWeighted("", 12, 0.3, current application's NSColor's labelColor())
+	cardWholeHead's setFrame:(current application's NSMakeRect(22, 68 + wholeH, 510, 17))
+	doc's addSubview:cardWholeHead
+	set cardWholeCopy to my panelPillButton("Copy", "pill:copy", 544, 66 + wholeH, 76)
+	doc's addSubview:cardWholeCopy
+	set wholeBox to current application's NSScrollView's alloc()'s initWithFrame:(current application's NSMakeRect(24, 63, 596, wholeH))
+	wholeBox's setDrawsBackground:false
+	wholeBox's setBorderType:0
+	wholeBox's setHasVerticalScroller:true
+	wholeBox's setAutohidesScrollers:true
+	set cardWholeText to current application's NSTextView's alloc()'s initWithFrame:(current application's NSMakeRect(0, 0, 596, wholeH))
+	cardWholeText's setEditable:false
+	cardWholeText's setSelectable:true
+	cardWholeText's setDrawsBackground:false
+	cardWholeText's setFont:(current application's NSFont's systemFontOfSize:12)
+	cardWholeText's setTextContainerInset:(current application's NSMakeSize(0, 0))
+	(cardWholeText's textContainer())'s setLineFragmentPadding:0
+	wholeBox's setDocumentView:cardWholeText
+	doc's addSubview:wholeBox
 	doc's addSubview:(my panelRule(20, 58, 600, 1))
-	set hintLabel to my boardLabel("Click a row, or Return on it, to tick it. Nothing is written before you say so.", 11, false, current application's NSColor's secondaryLabelColor())
+	set hintLabel to my boardLabel("A click on a row, or Return on it, ticks it and shows its whole line. Nothing is written before you say so.", 11, false, current application's NSColor's secondaryLabelColor())
 	hintLabel's setFrame:(current application's NSMakeRect(20, 38, 600, 15))
 	doc's addSubview:hintLabel
 	doc's addSubview:(my panelPillButton("Cancel", "pill:pick:cancel", 20, 10, 90))
@@ -1304,10 +1424,59 @@ on panelDrawPickCardNow()
 	end if
 	my panelPickButtons()
 	my panelInk(doc)
-	set cardRows to my panelWire(doc, "card", "clocks")
+	my panelInk(listDoc)
+	set cardRows to my panelWire(listDoc, "card", "clocks")
 	set cardSel to 0
+	my panelPickShow(cardPicked)
+	repeat with j from 1 to (count of cardRows)
+		set idx to (text 6 thru -1 of (prKey of (item j of cardRows))) as integer
+		if (my textOf(item idx of cardItems, "title", "")) is cardPicked then my panelLight("card", j)
+	end repeat
 	my panelShowCard(doc, 640, docH, {"up", "down", "left", "right", "return", "escape"})
 end panelDrawPickCardNow
+
+-- The whole line of the row with this name, beneath the rows: its detail one part a line, to select, and what Copy
+-- puts on the clipboard (the name and the detail as the check wrote it). With no such row, how to get one.
+on panelPickShow(rowName)
+	if cardWholeText is missing value then return
+	set wholeText to ""
+	repeat with oneRow in cardItems
+		if (my textOf(contents of oneRow, "title", "")) is rowName then
+			set wholeText to my textOf(contents of oneRow, "subtitle", "")
+			set cardPicked to rowName
+		end if
+	end repeat
+	cardWholeCopy's setTitle:"Copy"
+	cardWholeCopy's setHidden:(wholeText is "")
+	if wholeText is "" then
+		cardWholeHead's setStringValue:"The whole line"
+		cardWholeText's setString:"Click a row, or move to it with Up and Down, to read all of it here."
+	else
+		cardWholeHead's setStringValue:rowName
+		cardWholeText's setString:(my tipLines(wholeText, 0))
+		set copyText to rowName & linefeed & wholeText
+	end if
+	cardWholeText's setTextColor:(my panelColour("dim"))
+	cardWholeText's scrollRangeToVisible:{location:0, |length|:0}
+	-- the arrow keys stay with the rows after some of the text was selected
+	if panelCard is not missing value then panelCard's makeFirstResponder:(missing value)
+end panelPickShow
+
+-- Up and Down moved in the picker: the row reached is shown, and not ticked.
+on panelPickFollow()
+	if cardKind is not "pick" then return
+	set litKey to my panelLit("card")
+	if litKey starts with "tick:" then my panelPickShow(my textOf(item ((text 6 thru -1 of litKey) as integer) of cardItems, "title", ""))
+end panelPickFollow
+
+-- Cancel: back to the group's card when the picker was opened from one of its rows, else the card closes.
+on panelPickLeave()
+	if (count of cardTrail) > 0 then
+		my panelBack()
+	else
+		my panelCloseCard(true)
+	end if
+end panelPickLeave
 
 -- The two buttons that ask are on only when a row is ticked.
 on panelPickButtons()
@@ -1318,6 +1487,7 @@ end panelPickButtons
 on panelPickToggle(idx)
 	if cardKind is not "pick" or idx < 1 or idx > (count of cardBoxes) then return
 	set tickBox to item idx of cardBoxes
+	my panelPickShow(my textOf(item idx of cardItems, "title", ""))
 	if tickBox is missing value then return
 	set rowName to my textOf(item idx of cardItems, "title", "")
 	if cardTicked contains rowName then
@@ -1374,6 +1544,11 @@ on panelPickAsk(withPicker)
 	repeat with oneLine in lineList
 		set end of cardSaidLines to my panelFill(oneLine as text, allNames, dayWords)
 	end repeat
+	if (count of names) is 1 then
+		repeat with oneRow in cardItems
+			if (my textOf(contents of oneRow, "title", "")) is (item 1 of names) then set cardAskRow to contents of oneRow
+		end repeat
+	end if
 	my panelAskCard("pickstamp", my panelFill(askTitle, allNames, dayWords), cardSaidLines, yesWord, "Cancel", "", withPicker)
 end panelPickAsk
 

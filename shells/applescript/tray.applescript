@@ -1259,8 +1259,7 @@ on contentRow(entry, k, colW, textX, picCol, slotKey)
 	else
 		set titleView to my boardLabel(shown, 13, false, titleInk)
 	end if
-	set tipText to theTitle
-	if theSub is not "" then set tipText to theTitle & linefeed & theSub
+	set tipText to my rowTip(entry)
 	titleView's setToolTip:tipText
 	if coverKey is not "" then titleView's setIdentifier:("of:" & coverKey)
 	set end of parts to {partView:titleView, partX:textX, partY:0, partW:titleW, partH:titleH}
@@ -1289,7 +1288,7 @@ on contentRow(entry, k, colW, textX, picCol, slotKey)
 			detail's setMaximumNumberOfLines:detailLines
 			(detail's cell())'s setTruncatesLastVisibleLine:true
 		end if
-		detail's setToolTip:theSub
+		detail's setToolTip:tipText
 		if coverKey is not "" then detail's setIdentifier:("of:" & coverKey)
 		set end of parts to {partView:detail, partX:textX, partY:titleH, partW:titleW, partH:dh}
 		set rowHeight to titleH + dh + 6
@@ -1628,6 +1627,48 @@ on rowsUnder(arr, i, n)
 	return c
 end rowsUnder
 
+-- A long detail in lines a person can read: one part a line (parts are joined with " · "), and a part longer than
+-- wrapAt characters broken between words (0: not broken, the view wraps it). Every word stays, in its order: a line
+-- that starts with "· " starts a part, one that starts with two spaces goes on with the part above it.
+on tipLines(theText, wrapAt)
+	set saved to AppleScript's text item delimiters
+	set AppleScript's text item delimiters to " · "
+	set partList to text items of theText
+	set AppleScript's text item delimiters to " "
+	set made to ""
+	repeat with i from 1 to (count of partList)
+		set lineText to item i of partList
+		if i > 1 then set lineText to "· " & lineText
+		if wrapAt > 0 and (count of lineText) > wrapAt then
+			set wordList to text items of lineText
+			set lineText to item 1 of wordList
+			set lineLen to count of lineText
+			repeat with j from 2 to (count of wordList)
+				set oneWord to item j of wordList
+				set wordLen to count of oneWord
+				if lineLen + 1 + wordLen > wrapAt then
+					set lineText to lineText & linefeed & "  " & oneWord
+					set lineLen to 2 + wordLen
+				else
+					set lineText to lineText & " " & oneWord
+					set lineLen to lineLen + 1 + wordLen
+				end if
+			end repeat
+		end if
+		if i > 1 then set made to made & linefeed
+		set made to made & lineText
+	end repeat
+	set AppleScript's text item delimiters to saved
+	return made
+end tipLines
+
+-- A row's tooltip: its name, then its whole detail in lines.
+on rowTip(entry)
+	set theSub to my textOf(entry, "subtitle", "")
+	if theSub is "" then return my textOf(entry, "title", "")
+	return (my textOf(entry, "title", "")) & linefeed & (my tipLines(theSub, 90))
+end rowTip
+
 -- A row's detail is its subtitle (a dim second line, macOS 14 and later), trimmed to about 80 characters.
 -- Where it was trimmed, the full detail is that row's tooltip; a row that fits has none (Dec 5: "where truncated, tooltips").
 on trimmed(theText, limit)
@@ -1643,14 +1684,15 @@ on setSub(mi, shown, theSub)
 	else
 		mi's setTitle:(shown & ": " & shortText)
 	end if
-	if shortText is not theSub then mi's setToolTip:theSub
+	if shortText is not theSub then mi's setToolTip:(my tipLines(theSub, 90))
 end setSub
 
 on addInfo(aMenu, theTitle, theSub, symName, tint, mark)
 	set img to missing value
 	if symName is not "" then set img to my symbolImage(symName, tint, "")
 	-- The Inactivity clocks rows read "● 3d · An account · trade by Mon Dec 7", the dot in the state's colour.
-	-- The restText of the detail stays the subtitle; where the name was shortened, the full text is the tooltip.
+	-- The restText of the detail stays the subtitle. The tooltip is always the name and the whole detail: the title
+	-- leaves words out (what stands after "1 day left", the name's own brackets), whether or not the rest was cut.
 	set dotColour to missing value
 	set fullTip to ""
 	if (aMenu's |title|() as text) is "Inactivity clocks" then
@@ -1686,7 +1728,7 @@ on addInfo(aMenu, theTitle, theSub, symName, tint, mark)
 		end if
 		set newTitle to leadText & " · " & shortName
 		if whenText is not "" then set newTitle to newTitle & " · " & whenText
-		if theSub is not "" or newTitle does not contain theTitle then set fullTip to theTitle & " · " & theSub
+		if theSub is not "" or newTitle does not contain theTitle then set fullTip to theTitle & linefeed & (my tipLines(theSub, 90))
 		set theTitle to newTitle
 		set theSub to restText
 		-- The row will be off where rows are quiet (quietRow), and macOS fades the words of a row that is off, a
@@ -1702,7 +1744,7 @@ on addInfo(aMenu, theTitle, theSub, symName, tint, mark)
 	set mi to current application's NSMenuItem's alloc()'s initWithTitle:shown action:(missing value) keyEquivalent:""
 	if dotColour is not missing value then my dotTitle(mi, theTitle, dotColour)
 	my setSub(mi, shown, theSub)
-	if fullTip is not "" and theSub is "" then mi's setToolTip:fullTip
+	if fullTip is not "" then mi's setToolTip:fullTip
 	if img is not missing value then mi's setImage:img
 	mi's setEnabled:true
 	my quietRow(mi)

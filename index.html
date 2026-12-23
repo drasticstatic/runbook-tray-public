@@ -6,7 +6,18 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' file: data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Runbook Tray: the checks you care about, in your Mac's menu bar, with a few of your own buttons one click away. No account; it sends nothing anywhere. Version 0.5.2.">
+<meta name="description" content="Runbook Tray: the checks you care about, in your Mac's menu bar, with a few of your own buttons one click away. No account; it sends nothing anywhere. Version 0.5.3.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Runbook Tray">
+<meta property="og:title" content="Runbook Tray: the checks you care about, in your Mac's menu bar">
+<meta property="og:description" content="A tick when all is well, a colour when something needs you, and a few of your own buttons beside them. You build it on your own Mac. No account; it sends nothing anywhere.">
+<meta property="og:url" content="https://drasticstatic.github.io/runbook-tray-public/">
+<meta property="og:image" content="https://drasticstatic.github.io/runbook-tray-public/assets/tray-share-card.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A drawing of the demo tray: a menu bar with the tray's button, its panel open below in two columns of made-up rows and buttons, and the words Runbook Tray, the checks you care about, in your Mac's menu bar.">
+<meta name="twitter:card" content="summary_large_image">
 <title>Runbook Tray · the checks you care about, in your Mac's menu bar</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23800020'/%3E%3Cg fill='%23fbeef1'%3E%3Ccircle cx='9' cy='9.5' r='2.4'/%3E%3Crect x='13' y='8' width='12' height='3' rx='1.5'/%3E%3Ccircle cx='9' cy='16' r='2.4'/%3E%3Crect x='13' y='14.5' width='9' height='3' rx='1.5'/%3E%3Ccircle cx='9' cy='22.5' r='2.4'/%3E%3Crect x='13' y='21' width='6' height='3' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -39,12 +50,12 @@
   .wrap { max-width: 64rem; margin: 0 auto; padding: 0 1.4rem; }
 
   /* the first screen */
-  .hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 3rem; align-items: center; padding: 4.2rem 0 3.2rem; }
+  .hero { padding: 2.8rem 0 2rem; }
   .name { margin: 0 0 1rem; font-size: 0.95rem; font-weight: 650; color: var(--dim); }
   .name b { color: var(--ink); }
   h1 { margin: 0; font-size: clamp(2.2rem, 5.2vw, 3.5rem); line-height: 1.06; letter-spacing: -0.025em; }
-  .lede { margin: 1.2rem 0 0; font-size: 1.15rem; color: var(--dim); max-width: 33rem; }
-  .first { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.3rem; margin-top: 1.9rem; }
+  .lede { margin: 1.2rem 0 0; font-size: 1.15rem; color: var(--dim); max-width: 47rem; }
+  .first { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.3rem; margin-top: 1.5rem; }
   .get { display: inline-block; background: var(--accent); color: var(--accent-ink); text-decoration: none; font-weight: 650;
     padding: 0.72rem 1.15rem; border-radius: 10px; }
   .get:hover { filter: brightness(1.08); }
@@ -52,8 +63,14 @@
   .then { font-weight: 600; }
   .quiet { margin: 1.1rem 0 0; font-size: 0.95rem; color: var(--dim); }
 
-  .film { justify-self: center; margin: 0; }
-  .film a { display: block; position: relative; width: 280px; max-width: 100%; border-radius: 12px; overflow: hidden; text-decoration: none;
+  /* the picture: the demo tray, open; then the author's recording beside its words */
+  .look { margin: 0; }
+  .look a { display: block; }
+  .look img { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 24px 50px -28px rgba(29, 27, 38, 0.6); }
+  .look figcaption { margin-top: 0.8rem; font-size: 0.95rem; color: var(--dim); max-width: 47rem; }
+
+  .film { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.4rem; margin: 2rem 0 2.8rem; }
+  .film a { display: block; flex: none; position: relative; width: 280px; max-width: 100%; border-radius: 12px; overflow: hidden; text-decoration: none;
     box-shadow: 0 18px 40px -20px rgba(29, 27, 38, 0.55); }
   .film img { display: block; width: 100%; height: auto; }
   .film .play { position: absolute; inset: 0; display: grid; place-items: center; }
@@ -61,7 +78,7 @@
     box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55); }
   .film .play span::after { content: ""; margin-left: 4px; border-left: 16px solid #fff; border-top: 10px solid transparent; border-bottom: 10px solid transparent; }
   .film a:hover .play span { background: rgba(128, 0, 32, 0.88); }
-  .film figcaption { margin-top: 0.7rem; font-size: 0.9rem; color: var(--dim); max-width: 280px; }
+  .film figcaption { flex: 1 1 15rem; font-size: 0.95rem; color: var(--dim); max-width: 26rem; }
 
   /* prose sections */
   section { padding: 2.6rem 0; border-top: 1px solid var(--rule); }
@@ -127,8 +144,6 @@
   footer p { margin: 0.3rem 0; }
 
   @media (max-width: 860px) {
-    .hero { grid-template-columns: 1fr; gap: 2.2rem; padding-top: 2.8rem; }
-    .film { justify-self: start; }
     .two { grid-template-columns: 1fr; gap: 1.4rem; }
   }
   @media (max-width: 520px) {
@@ -143,27 +158,37 @@
 <body>
 <main class="wrap">
   <div class="hero">
-    <div>
-      <p class="name"><b>Runbook Tray</b> · version 0.5.2 · for a Mac</p>
-      <h1>The checks you care about, in your Mac's menu bar.</h1>
-      <p class="lede">Each minute it runs the checks you choose and shows a tick when all is well, a colour when
-        something needs you. Beside them sit a few of your own buttons: a script you run every day, a folder, a page.
-        You build it on your own Mac in about ten minutes, and it runs only what you tell it to.</p>
-      <div class="first">
-        <a class="get" href="https://github.com/drasticstatic/runbook-tray-public/releases/download/v0.5.2/runbook-tray-0.5.2.zip">Download version 0.5.2 <small>(zip)</small></a>
-        <a class="then" href="https://github.com/drasticstatic/runbook-tray-public/blob/main/walkthroughs/GETTING-STARTED.md">Then follow the walkthrough</a>
-      </div>
-      <p class="quiet promise">It has no account, no sign-in and no server. It sends nothing anywhere.</p>
+    <p class="name"><b>Runbook Tray</b> · version 0.5.3 · for a Mac</p>
+    <h1>The checks you care about, in your Mac's menu bar.</h1>
+    <p class="lede">Each minute it runs the checks you choose and shows a tick when all is well, a colour when
+      something needs you. Beside them sit a few of your own buttons: a script you run every day, a folder, a page.
+      You build it on your own Mac in about ten minutes, and it runs only what you tell it to.</p>
+    <div class="first">
+      <a class="get" href="https://github.com/drasticstatic/runbook-tray-public/releases/download/v0.5.3/runbook-tray-0.5.3.zip">Download version 0.5.3 <small>(zip)</small></a>
+      <a class="then" href="https://github.com/drasticstatic/runbook-tray-public/blob/main/walkthroughs/GETTING-STARTED.md">Then follow the walkthrough</a>
     </div>
-    <figure class="film">
-      <a href="https://youtu.be/s1MCuE3hsw8">
-        <img src="assets/video-still.jpg" width="280" height="157" alt="A still from the author's screen recording: the tray's panel open from the menu bar over a dark desktop, beside the drawer in a browser window. At this size its words cannot be read.">
-        <span class="play" aria-hidden="true"><span></span></span>
-      </a>
-      <figcaption>The author's own tray, in a screen recording on YouTube. The still is kept here, so this page asks
-        nothing of YouTube until you choose to watch.</figcaption>
-    </figure>
+    <p class="quiet promise">It has no account, no sign-in and no server. It sends nothing anywhere.</p>
   </div>
+
+  <figure class="look">
+    <a href="assets/tray-preview.png">
+      <picture>
+        <source srcset="assets/tray-preview.webp" type="image/webp">
+        <img src="assets/tray-preview.png" width="1600" height="1132" alt="The demo tray, drawn as it looks. A dark menu bar with the tray's button in three parts: an alarm clock with 1, a pulse with ON, a checklist with 1. Below it the open panel in two columns: Pretend job, with the group Practice accounts lit in orange and three buttons to pause, resume and mark an account; and the result, 2 need a look, with the groups Jobs and Checks and three more buttons. Under the panel, the card of Practice accounts A to D, with the days left on A and B.">
+      </picture>
+    </a>
+    <figcaption>The demo tray, open. This is a drawing in the panel's own colours, not a photograph of a screen, and every
+      row in it is made up. Choose the picture to see it full size.</figcaption>
+  </figure>
+
+  <figure class="film">
+    <a href="https://youtu.be/s1MCuE3hsw8">
+      <img src="assets/video-still.jpg" width="280" height="157" alt="A still from the author's screen recording: the tray's panel open from the menu bar over a dark desktop, beside the drawer in a browser window. At this size its words cannot be read.">
+      <span class="play" aria-hidden="true"><span></span></span>
+    </a>
+    <figcaption>The author's own tray, in a screen recording on YouTube. The still is kept here, so this page asks
+      nothing of YouTube until you choose to watch.</figcaption>
+  </figure>
 
   <section aria-labelledby="see">
     <div class="two">
@@ -231,7 +256,7 @@
 
   <section aria-labelledby="history">
     <h2 id="history">Every version</h2>
-    <p>Version 0.5.2 is the newest: a help card in the menu, the demo tray, and a tray that stays small on any Mac.
+    <p>Version 0.5.3 is the newest: a row's whole line can be read, in its tooltip and in the card to tick.
       Every pass since the first design on Nov 12, 2026 has a version. The <a href="https://github.com/drasticstatic/runbook-tray-public/blob/main/CHANGELOG.md">changelog</a>
       says what each one brought, and each has a <a href="https://github.com/drasticstatic/runbook-tray-public/releases">release</a>;
       the source of the versions before 0.5.0 was never published here, so those carry notes only.</p>
@@ -241,7 +266,7 @@
 
 <footer>
   <div class="wrap">
-    <p>Runbook Tray 0.5.2 · MIT · a public copy of drasticstatic's private repository.</p>
+    <p>Runbook Tray 0.5.3 · MIT · a public copy of drasticstatic's private repository.</p>
     <p>This page has no script and asks for nothing from any other address. The app it describes is signed for the Mac
       that builds it, and is never copied to another.</p>
   </div>

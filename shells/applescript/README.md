@@ -63,6 +63,16 @@ ticks kept. Yes calls `act ID --row A --row B --date DAY` once. One row ticked i
 Where the panel does not have the button, the entry runs as before. The word back: `"pick": false` in the config.
 The shell draws version 5 and refuses version 6 and up.
 
+**A row's whole line** (Dec 22, 2026). Every row's tooltip is its name, then its whole detail: one part a line at the
+" · " joins, a part past 90 characters broken between words (`tipLines`). That holds on the board, in the cards, where
+the button that covers a row carries it, and in the one-column menu, where a clock's shortened title leaves words out.
+Beneath the picker's rows the row clicked, or reached with Up and Down, is shown whole, to select, with a *Copy* button.
+When the rows do not fit the screen they scroll by themselves, and that part and the buttons stay in sight. In a
+group's card a click on a row (or Return on it) opens the picker with that row lit and shown, and **not** ticked: reading
+is not a step towards stamping. Cancel or Escape goes back to the group. The row's own two buttons ask at once, as
+before, and the question for one row holds that row's whole line too. Where an entry has no `pick`, a click on a row asks
+as before.
+
 **The one-column clocks drawer.** The drawer titled "Inactivity clocks" (in the one column, and on a board drawn in
 the menu) lists its rows soonest first, always: missed, today, the fewest days left, no date last. The panel's card
 uses the same sort for its "Sort: soonest first". In files of version 3 and up its rows are off, so they do not light
@@ -92,6 +102,17 @@ on Dec 17, 2026 on this Mac, by adding small four-line handlers to the stamped s
 | The same, full-line comments left out | 663,744 bytes | about 351 | 880,836 bytes |
 | The self-test's source (`tray` + `panel` + `selftest`) | 938,772 bytes | about 23 | 952,792 bytes |
 | The same, full-line comments left out (what the self-test compiles) | 833,622 bytes | about 93 | 890,550 bytes |
+
+Measured again on Dec 22, 2026, the same way, after the whole line was added:
+
+| What is compiled | Compiled size | Room left (small handlers) | Last that compiled |
+|---|---|---|---|
+| **The app now** | **about 819,000 bytes** | **about 221** | 934,784 bytes |
+| What the drawing test compiles | 871,988 bytes | about 34 | 889,642 bytes |
+| What `build.sh --with-tests` compiles | 781,130 bytes | about 187 | 879,020 bytes |
+
+The tests no longer fit in one script, so each of the two compiles leaves out what only the other uses, between the
+marks in `selftest.applescript` (`>>> applet only`, `>>> drawing test only`).
 
 So comments count, and so does code, each its own way. **What was done:** the self-test's and the drawing test's
 handlers (`runSelfTest`, `runDrawTest`, `dumpAll`, `dumpBoard`, `savePictures`, `panelDrawTest` and their helpers, 632

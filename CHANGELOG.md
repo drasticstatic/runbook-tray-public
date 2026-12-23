@@ -27,7 +27,7 @@ public copy.
 | 0.5.0 and later | The source, at the tag `vX.Y.Z`, and a zip on that version's [release](https://github.com/drasticstatic/runbook-tray-public/releases) |
 | 0.0.1 to 0.4.0 | **Notes only.** Their source was never published in this repository, and will not be. Each one's tag holds a single file with its notes |
 
-## What the tray can do today (0.5.2)
+## What the tray can do today (0.5.3)
 
 - **One column** (`"layout": "classic"`, the default): an ordinary Mac menu with the result line, your groups and their
   rows, your entries, *Refresh now* and *Quit*.
@@ -46,7 +46,27 @@ public copy.
 
 ---
 
-## v0.5.2 · 2026-12-17 · Current
+## v0.5.3 · 2026-12-22 · Current
+
+**A row's whole line can be read.** The contract is still version 5, with no new word.
+
+- **No more "…" in the middle of a detail:** the core cut every row's detail at 300 characters, before the app saw it.
+  It keeps up to 4,000 now.
+- **Tooltips in lines:** a row's tooltip is its name and its whole detail, one part a line at the " · " joins, a long
+  part broken near 90 characters. On the board, in the cards and in the one-column menu.
+- **The card to tick shows a line whole:** beneath the rows, the row you clicked or moved to, to select, with a *Copy*
+  button. When there are more rows than the screen holds, the rows scroll and the rest stays in sight.
+- **A click on a row of a group's card** opens that card with the row shown and nothing ticked. It used to ask at once;
+  the row's own two buttons still do. The question for one row shows its whole line.
+- **For whoever changes the source:** the app's script compiles to about 820 KB. The two tests that draw the app are
+  compiled apart now, each without the other's code.
+- **Dec 23, a picture of the tray on the page:** the demo tray, open, near the top, and a card with it for a link's
+  preview. Both are drawn from the demo's made-up rows; neither is a photograph of a screen.
+- **Dec 23, the walkthrough of the clock** ([`walkthroughs/INACTIVITY-CLOCK.md`](walkthroughs/INACTIVITY-CLOCK.md)) says
+  how to treat days with no session and days that close early, and where the list of them comes from. Its small clock
+  takes a `short` list beside `closed`.
+
+## v0.5.2 · 2026-12-17 · Published
 
 **A help card, a demo tray, room in the app's source, and a tray that stays small on any Mac.** The contract is still
 version 5: what is new sits beside `menu.json`, not in it.

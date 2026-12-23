@@ -174,16 +174,18 @@ printf '%s\n' '{"rows": [
  {"name": "e", "state": "purple", "detail": "odd"},
  {"state": "bad", "detail": "a row with no name"},
  {"name": "f", "state": "good", "detail": "one\ntwo\tthree\u0007four"},
- {"name": "g", "state": "good", "detail": "'"$("$PY" -I -c 'print("x" * 400)')"'"}]}' > "$HOME/bin/status.out"
+ {"name": "g", "state": "good", "detail": "'"$("$PY" -I -c 'print("x" * 600)')"'"},
+ {"name": "h", "state": "good", "detail": "'"$("$PY" -I -c 'print("x" * 5000)')"'"}]}' > "$HOME/bin/status.out"
 run render --config "$cfg" --state "$work/state" >/dev/null 2>&1; check "render: something needs a look is exit 1" "$?" 1
 check "render: the count is bad plus look" "$(q 'm["bar"]["text"]')" "3"
 check "render: red when anything is bad" "$(q 'm["bar"]["tint"]')" "red"
 check "render: the first line names what needs a look" "$(q 'items[0]["title"]')" "3 need a look: b, c, e"
 check "render: an off row is shown in grey and not counted" "$(q 'item("d")["tint"] + "|" + item("d")["symbol"]')" "grey|minus.circle"
 has "render: a state the tray does not know becomes a look" "$(q 'item("e")["state"] + " " + item("e")["subtitle"]')" "look state 'purple' is not one the tray knows"
-check "render: a row with no name is dropped" "$(q 'len([i for i in items if i["kind"] == "info"])')" "8"
+check "render: a row with no name is dropped" "$(q 'len([i for i in items if i["kind"] == "info"])')" "9"
 check "render: a detail is made one printable line" "$(q 'item("f")["subtitle"]')" "one two three four"
-check "render: a long detail is cut" "$(q 'str(len(item("g")["subtitle"])) + item("g")["subtitle"][-1]')" "300…"
+check "render: a detail of 600 characters is kept whole (at 300 it lost its end, Dec 22, 2026)" "$(q 'item("g")["subtitle"] == "x" * 600')" "True"
+check "render: a runaway detail is cut at 4000" "$(q 'str(len(item("h")["subtitle"])) + item("h")["subtitle"][-1]')" "4000…"
 check "render: rows with no group get a rule, not a header" "$(q 'items[1]["kind"] + str(sum(1 for i in items if i["kind"] == "header"))')" "separator0"
 foldcfg="$work/cfg/fold.json"
 mkcfg "$foldcfg" '{"name": "Runbook", "path": "/usr/bin:/bin", "status": {"command": ["~/bin/status.sh"], "timeout_seconds": 5, "fold": ["Side list", "Never seen"]}}'
@@ -1036,11 +1038,28 @@ json.dump(c, open(sys.argv[2], "w"))' "$v4cfg" "$v5cfg" "$pick_clocks"; chmod 60
   run render --config "$work/cfg/clocks-classic.json" --state "$work/state" >/dev/null 2>&1; cp "$work/state/menu.json" "$1/18-clocks-classic.json"
 }
 
+# write_whole DIR adds 19-whole-line (17-pick with a first clock whose detail is about 600 characters, as the real ones
+# are) and 20-whole-tall (the same with 30 more rows: taller than a screen, so the picker's rows scroll by themselves).
+write_whole() {
+  "$PY" -I -c '
+import json, sys
+m = json.load(open(sys.argv[1]))
+g = next(i for i in m["items"] if i.get("title") == "Inactivity clocks")
+long = open(sys.argv[4]).read().strip()
+g["items"][0]["subtitle"] = long
+json.dump(m, open(sys.argv[2], "w"))
+g["items"] += [{**g["items"][0], "title": "more %d" % n} for n in range(30)]
+json.dump(m, open(sys.argv[3], "w"))' "$1/17-pick.json" "$1/19-whole-line.json" "$1/20-whole-tall.json" "$work/whole.txt"
+}
+printf '%s\n' 'trade by Wed Dec 23, 1 day left (Thu Dec 24 closes early; the count ends Fri Dec 25, which has no session) · one trading day each calendar week (Sun to Fri), as bought; the plan page says that a week with no trade closes the account, and that a day counts when a position was opened and closed on it. Not in our notes yet: whether a trade that is held over the close counts for the day it was opened or for the day it was closed, so the earlier of the two is the one to stamp here · counted from 2026-12-15 (a trade, stamped from the tray) · positions close by 16:10 ET on a full day and by 12:55 ET on a day that closes early (read Dec 20, 2026)' > "$work/whole.txt"
+
 # ---- on macOS: the applet compiles, and the build makes a signed app without touching ~/Applications ----
 if [ "$(uname)" = Darwin ] && [ -x /usr/bin/osacompile ]; then
   # what is compiled for the tests leaves out full-line comments, as build.sh --with-tests does: comments count towards
   # the compiler's ceiling, and the tests need the room (measured Dec 17, 2026)
-  compiled_src="$work/tray.compiled.applescript"; sed '/^[[:space:]]*--/d' "$stamped" > "$compiled_src"
+  compiled_src="$work/tray.compiled.applescript"
+  # and the drawing test leaves out what only the applet's own self-test uses, as that app leaves out the drawing test's
+  sed -e '/^-- >>> applet only$/,/^-- <<< applet only$/d' -e '/^[[:space:]]*--/d' "$stamped" > "$compiled_src"
   /usr/bin/osacompile -s -o "$work/Compile Check.app" "$compiled_src" >"$work/compile.out" 2>&1
   rc=$?; check "applet: osacompile accepts the source" "$rc" 0
   [ "$rc" = 0 ] || sed 's/^/      /' "$work/compile.out"
@@ -1071,7 +1090,7 @@ if [ "$(uname)" = Darwin ] && [ -x /usr/bin/osacompile ]; then
   out="$(sh "$root/shells/applescript/build.sh" --config "$badcfg" --out "$work/out" 2>&1)"; check "build: a config with a problem is exit 2" "$?" 2
 
   # ---- the drawing test: the applet's own code builds every menu with no menu-bar item and nothing on screen ----
-  dfx="$work/draw-fixtures"; write_fixtures "$dfx"; write_family "$dfx"; write_wide "$dfx"; write_v3 "$dfx"; write_panel "$dfx"; write_pick "$dfx"
+  dfx="$work/draw-fixtures"; write_fixtures "$dfx"; write_family "$dfx"; write_wide "$dfx"; write_v3 "$dfx"; write_panel "$dfx"; write_pick "$dfx"; write_whole "$dfx"
   /usr/bin/osacompile -o "$work/tray.scpt" "$compiled_src" >"$work/compile-scpt.out" 2>&1
   check "draw: the applet's code compiles as a script too" "$?" 0
   drep="$work/draw-report.txt"
@@ -1138,7 +1157,7 @@ if [ "$(uname)" = Darwin ] && [ -x /usr/bin/osacompile ]; then
   check "draw: a version 2 menu's rows are enabled, as before" "$(part 08-wide.json | grep -c 'under it: \[All good\] .* enabled=true')" "1"
   check "draw: v3: each answered key is written down once, one a line" "$(cat "$drep.offers.seen" 2>/dev/null | tr '\n' '|')" "login Dec 4 07:27|login Dec 5 08:00|login Dec 6 09:00|"
   check "draw: v3: a version 2 menu still draws the version 2 button, with no parts" "$(part 08-wide.json | grep -c '^bar parts: ')" "0"
-  check "draw: pictures of the button, of each board and of the panel are saved (30, and 12 for the picker's two menus)" "$(ls "$drep".*.png 2>/dev/null | wc -l | tr -d ' ')" "42"
+  check "draw: pictures of the button, of each board and of the panel are saved (30, 12 for the picker's two menus, 26 for the two with a whole line)" "$(ls "$drep".*.png 2>/dev/null | wc -l | tr -d ' ')" "68"
   # >>> panel
   # The panel's own checks (shells/applescript/panel.applescript). They read $rep, the drawing test's report, and
   # the pictures beside $drep. The panel is built and never shown; keys go through the panels themselves.
@@ -1146,7 +1165,7 @@ if [ "$(uname)" = Darwin ] && [ -x /usr/bin/osacompile ]; then
   has "panel: the menu that asks for it is drawn in the menu too, when the panel cannot have the button" "$pan" "    board: 652x"
   has "panel: its test ran to its end" "$pan" "panel: done"
   hasnt "panel: with no error" "$rep" "PANEL ERROR"
-  check "panel: only a menu that says board panel builds one (16-panel and 17-pick, and no other)" "$(printf '%s\n' "$rep" | grep -c '^panel: begin') $(part 16-panel.json | grep -c '^panel: begin') $(part 17-pick.json | grep -c '^panel: begin')" "2 1 1"
+  check "panel: only a menu that says board panel builds one (16-panel, 17-pick, 19 and 20, and no other)" "$(printf '%s\n' "$rep" | grep -c '^panel: begin') $(part 16-panel.json | grep -c '^panel: begin') $(part 17-pick.json | grep -c '^panel: begin')" "4 1 1"
   has "panel: the board can be the key window, so the keys reach it" "$pan" " keyable=true"
   has "panel: the clocks' group is the clocks' colour" "$pan" "panel row 1: [group:L2] cat=clocks col=L"
   has "panel: an entry on the left is Agent's colour" "$pan" "[entry:job] cat=left col=L"
@@ -1221,6 +1240,31 @@ print(modes, worst >= 4.5)')" "2 True"
   check "clocks, one column (version 3 and up): every row keeps its state's picture in colour, and stays quiet" "$(printf '%s\n' "$pk" | grep -c '^clock: .* on=false colour=true$')" "6"
   has "clocks, one column: a row reads as before, its days first" "$pk" "clock: [2d · s4 · trade by Mon Dec 14] on=false colour=true"
   check "clocks, one column, a classic file (version 1): soonest first too" "$(printf '%s\n' "$cl" | awk -F' · |]' '/^clock: /{printf "%s ", $2}')" "s3 s5 s4 s1 s2 s6 "
+  # ---- a clock's whole line: the tooltips, the picker and the question (19-whole-line, 20-whole-tall; Dec 22, 2026) ----
+  wh="$(part 19-whole-line.json)"; wt="$(part 20-whole-tall.json)"; printf '%s\n' "$wh" > "$work/whole-report.txt"
+  # wq STEP NAME: the report's line for STEP, put back on one line, is NAME and the whole detail; and its lines are short
+  wq() { "$PY" -I -c '
+import sys
+step, name, report, detail = sys.argv[1:5]
+said = [ln[len(step) + 2:] for ln in open(report, encoding="utf-8").read().splitlines() if ln.startswith(step + ": ")]
+want = " ".join((name + " " + open(detail, encoding="utf-8").read()).split())
+rows = said[0].split("¶") if said else []
+parts = sum(r.startswith("· ") for r in rows)
+print("whole" if len(said) == 1 and " ".join(said[0].replace("¶", " ").split()) == want else said, parts, "short" if max(map(len, rows), default=0) <= 90 else "long")' "$1" "$2" "$work/whole-report.txt" "$work/whole.txt" 2>&1; }
+  check "whole: the test's detail is about 600 characters, as the real ones are" "$([ "$(wc -m < "$work/whole.txt")" -gt 600 ] && echo long)" "long"
+  check "whole: the row's tooltip on the group's card: every word, one part a line, no line past 90" "$(wq 'whole tip on the card' s1)" "whole 3 short"
+  check "whole: the row's tooltip in the picker, the same" "$(wq 'whole tip in the picker' s1)" "whole 3 short"
+  check "whole: the row's tooltip in the one-column menu, the same, though its title is shortened" "$(wq 'clock tip [1d · s1 · trade by Wed Dec 23]' s1)" "whole 3 short"
+  check "whole: a click on a row of the card opens the picker with that row's whole line" "$(wq 'whole shown' '' | cut -d' ' -f1,2)" "whole 3"
+  check "whole: Copy would put the name and the whole detail on the clipboard" "$(wq 'whole copy' s1 | cut -d' ' -f1)" "whole"
+  has "whole: beneath the rows it says whose line it is" "$wh" "whole name: s1"
+  has "whole: the row is lit and not ticked, and the text can be selected" "$wh" "whole state: pick ticked=0 lit=tick:3 selectable=true trail=1"
+  has "whole: Down shows the next row, and ticks nothing" "$wh" "whole after Down: s4 ticked=0"
+  has "whole: Escape goes back to the group's card" "$wh" "whole after Escape: group [Inactivity clocks] trail=0"
+  has "whole: the question for one row holds its whole line" "$wh" "whole question: stamp s1 s1¶trade by Wed Dec 23, 1 day left (Thu Dec 24 closes early;"
+  has "whole: opened from the entry, no row is chosen, and it says how to read one" "$wh" "whole opened from the entry: The whole line lit=none"
+  has "whole: a card that fits the screen does not scroll" "$wh" "whole fits: true docH=true scrolls=false"
+  has "whole: with too many rows for the screen the rows alone scroll, and the line and the buttons stay in sight" "$wt" "whole fits: true docH=true scrolls=true"
   check "clocks, one column, a classic file: drawn as before, on, with the coloured dot in the words and no picture" "$(printf '%s\n' "$cl" | grep -c '^clock: .* on=true colour=none$')" "6"
   # <<< panel
   if [ -n "${RUNBOOK_TRAY_KEEP:-}" ]; then

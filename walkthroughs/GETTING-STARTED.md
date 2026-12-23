@@ -218,7 +218,10 @@ The menu-bar picture is plain when all is good, and turns amber or red with a co
 - In a menu: Up and Down, Return to choose, Escape to close.
 - In the panel: Up and Down move; Left and Right change column (inside a card: back, and into a family); Return
   chooses; Escape closes the card, then the panel.
-- In a card with rows to tick: a click on a row, or Return on a row the arrow keys have lit, ticks it.
+- In a card with rows to tick: a click on a row, or Return on a row the arrow keys have lit, ticks it. The row's whole
+  line is shown beneath the list, to select or copy.
+- In a group's card where each row has buttons of its own: a click on the row itself opens the card to tick, with that
+  row shown and not ticked.
 - In an asking window: Return is not an answer for the careful kinds (the ones that change something). Click the
   yes word.
 
@@ -239,7 +242,7 @@ nothing else. `CONTRACT.md` and the top of `core/runbook-tray.py` describe it. T
 ```
 
 Each row needs a `name` and a `state`: `good`, `look`, `bad`, `off` or `unknown`. Useful extras: `"detail"` (words,
-up to 300 characters), `"group"` (rows with the same group sit together), `"counted": false` (shown, never raises the
+kept whole up to 4,000 characters; join its parts with " · " and the tooltip gives each a line), `"group"` (rows with the same group sit together), `"counted": false` (shown, never raises the
 mark), `"family"` (rows of one group with the same family fold into one submenu), and `"when"` at the top level. A row
 with a state the tray does not know is shown as "look" with a note saying so.
 
@@ -352,8 +355,8 @@ sh core/runbook-tray.selftest.sh
 ```
 
 On a Mac it also compiles the app's source and runs a drawing test with nothing on screen, and takes a few minutes.
-In the author's copy, which also checks the scripts of the author's own setup, it ran 769 checks; in a public copy,
-which leaves those out and says so in one line, it ran 583. Both passed, on Dec 17, 2026 (version 0.5.2), on macOS
+In the author's copy, which also checks the scripts of the author's own setup, it ran 794 checks; in a public copy,
+which leaves those out and says so in one line, it ran 598. Both passed, on Dec 22, 2026 (version 0.5.3), on macOS
 15.4.1.
 
 ## Glossary

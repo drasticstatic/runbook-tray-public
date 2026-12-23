@@ -4,9 +4,14 @@
 -- build.sh --with-tests, never into the app a person runs: the app's own source stays well under the compiler's
 -- ceiling (shells/applescript/README.md, "The size limit"). Moved here from those two files on Dec 17, 2026,
 -- unchanged. Everything in them can be called from here with "my".
+--
+-- Two marks, because all of it at once no longer fits (Dec 22, 2026): what stands between ">>> applet only" and
+-- "<<< applet only" is left out of what the drawing test compiles, and what stands between ">>> drawing test only"
+-- and "<<< drawing test only" is left out of the app that build.sh --with-tests makes. The rest is in both.
 
 -- ---------- the self-test ----------
 
+-- >>> applet only
 -- Draws every menu.json in a folder, in name order, reads back from AppKit what was drawn, sends each item's action the
 -- way a click does, writes the report, and quits. The helper is never started and nothing is opened.
 on runSelfTest(testDir, testOut)
@@ -40,6 +45,7 @@ on endTest:aTimer
 	my shutDown()
 	current application's NSApp's terminate:(missing value)
 end endTest:
+-- <<< applet only
 
 on dumpAll()
 	set dumpText to ""
@@ -87,6 +93,7 @@ on dumpAll()
 	return dumpText
 end dumpAll
 
+-- >>> drawing test only
 -- Every drawer titled "Inactivity clocks", however deep in the menu, row by row as drawn: the title, whether the
 -- row is on, and its picture: none, or one in colour (true) or in the menu's own ink (false: a template).
 on dumpClocks(aMenu, depth)
@@ -100,6 +107,8 @@ on dumpClocks(aMenu, depth)
 					set pic to "none"
 					if (kid's |image|()) is not missing value then set pic to (not ((kid's |image|()'s isTemplate()) as boolean)) as text
 					set dumpText to dumpText & "clock: [" & my asText(kid's |title|()) & "] on=" & ((kid's isEnabled()) as boolean) & " colour=" & pic & linefeed
+					set flatTip to (current application's NSString's stringWithString:(my asText(kid's toolTip())))'s stringByReplacingOccurrencesOfString:linefeed withString:"¶"
+					set dumpText to dumpText & "clock tip [" & my asText(kid's |title|()) & "]: " & (flatTip as text) & linefeed
 				end repeat
 			else
 				set dumpText to dumpText & my dumpClocks(mi's submenu(), depth + 1)
@@ -108,6 +117,7 @@ on dumpClocks(aMenu, depth)
 	end repeat
 	return dumpText
 end dumpClocks
+-- <<< drawing test only
 
 -- What the board holds, in the order it was built (the left column, then the right): each label with its ink and
 -- weight, each picture, and each cover (the one button of a row that can be chosen) with how many of that row's own
@@ -158,6 +168,7 @@ on dumpBoard(board)
 end dumpBoard
 
 
+-- >>> drawing test only
 -- The drawing test: every menu.json in a folder is drawn with no menu-bar item and nothing on screen (the menu is
 -- built, never opened); the report says what was built, and pictures of the button and the board are saved beside it.
 -- Every entry and every board button is chosen as a click would; the helper is never started and no question is shown.
@@ -281,7 +292,9 @@ on writePNG(img, pngPath)
 	png's writeToFile:pngPath atomically:true
 	set testReport to testReport & "picture: " & pngPath & linefeed
 end writePNG
+-- <<< drawing test only
 
+-- >>> applet only
 -- For a person to look at: the menu bar's picture and every row's picture with its words, once on a light ground and
 -- once on a dark one. A template picture is drawn white on the dark ground, as the menu bar would draw it.
 on saveSheet(pngPath)
@@ -358,6 +371,7 @@ on saveSheet(pngPath)
 		set testReport to testReport & "SHEET ERROR: " & msg & " (" & n & ")" & linefeed
 	end try
 end saveSheet
+-- <<< applet only
 
 on whitened(pic)
 	set picSize to pic's |size|()
@@ -372,6 +386,7 @@ on whitened(pic)
 	return copyPic
 end whitened
 
+-- >>> applet only
 on clickAll()
 	set n to (trayMenu's numberOfItems()) as integer
 	repeat with i from 0 to (n - 1)
@@ -383,8 +398,10 @@ on clickAll()
 		end if
 	end repeat
 end clickAll
+-- <<< applet only
 
 -- ---------- the drawing test: nothing is shown ----------
+-- >>> drawing test only
 
 on panelSendKey(aWindow, keyWord)
 	set keyNumber to 36
@@ -566,6 +583,7 @@ on panelDrawTest(prefix)
 			end if
 		end repeat
 		my panelDrawTestPick(prefix)
+		my panelDrawTestWhole(prefix)
 		my panelChoose("foot:classic")
 		my panelSendKey(panelWin, "escape")
 		set testReport to testReport & "panel after Escape: board=" & ((panelWin is not missing value) as text) & linefeed
@@ -618,6 +636,50 @@ on panelDrawTestPick(prefix)
 	my panelPickNote("Cancel, then Escape " & ((my panelSendKey(panelCard, "escape")) as text))
 end panelDrawTestPick
 
+-- The whole line of a clock (Dec 22, 2026), where the group's first row is a long one: its tooltip on the group's card,
+-- a click on that row (the picker opens with it shown and not ticked), the keys, Escape back to the group, and the
+-- question for that one row. Nothing goes on the clipboard: what Copy would put there is read from copyText.
+on panelDrawTestWhole(prefix)
+	repeat with oneRow in panelRows
+		if (prKey of oneRow) starts with "group:" then
+			set theItem to my panelItemFor(prKey of oneRow)
+			if (theItem's objectForKey:"each") is not missing value and (count of my textOf((theItem's objectForKey:"items")'s objectAtIndex:0, "subtitle", "")) > 300 then
+				if (my panelOrderWord()) is not "laid" then set cardOrder to "laid"
+				my panelChoose(prKey of oneRow)
+				my panelWholeNote("tip on the card", (prCover of (item 1 of cardRows))'s toolTip())
+				my panelChoose("stamp:today:1")
+				my panelWholeNote("shown", cardWholeText's |string|())
+				my panelWholeNote("copy", copyText)
+				my panelWholeNote("name", cardWholeHead's stringValue())
+				my panelWholeNote("state", cardKind & " ticked=" & ((count of cardTicked) as text) & " lit=" & (my panelLit("card")) & " selectable=" & (((cardWholeText's isSelectable()) as boolean) as text) & " trail=" & ((count of cardTrail) as text))
+				set litCover to prCover of (item cardSel of cardRows)
+				my panelWholeNote("tip in the picker", litCover's toolTip())
+				set tall to item 2 of (my sizeOf((panelCard's contentView())'s frame()))
+				my panelWholeNote("fits", ((tall ≤ (item 2 of item 2 of (my panelScreenFrame())) - 120) as text) & " docH=" & ((cardDocH ≤ tall) as text) & " scrolls=" & (((litCover's enclosingScrollView()) is not missing value) as text))
+				my panelPicture(panelCard, prefix & ".panel-whole.png")
+				my panelSendKey(panelCard, "down")
+				my panelWholeNote("after Down", (my asText(cardWholeHead's stringValue())) & " ticked=" & ((count of cardTicked) as text))
+				my panelSendKey(panelCard, "escape")
+				my panelWholeNote("after Escape", cardKind & " [" & cardTitle & "] trail=" & ((count of cardTrail) as text))
+				my panelAskStamp(1, false)
+				my panelWholeNote("question", cardKind & " " & cardRowName & " " & copyText)
+				my panelPicture(panelCard, prefix & ".panel-whole-ask.png")
+				my panelCloseCard(false)
+				my panelChoose("entry:" & my textOf(theItem's objectForKey:"each", "id", ""))
+				my panelWholeNote("opened from the entry", (my asText(cardWholeHead's stringValue())) & " lit=" & (my panelLit("card")))
+				my panelCloseCard(false)
+				exit repeat
+			end if
+		end if
+	end repeat
+end panelDrawTestWhole
+
+-- One line of the report: line ends are written as a pilcrow, so a tooltip's own lines can be counted.
+on panelWholeNote(stepText, saidText)
+	set flat to (current application's NSString's stringWithString:(my asText(saidText)))'s stringByReplacingOccurrencesOfString:linefeed withString:"¶"
+	set testReport to testReport & "whole " & stepText & ": " & (flat as text) & linefeed
+end panelWholeNote
+
 -- One line of the drawing test's report on the picker: the step, then what the card is now.
 on panelPickNote(stepText)
 	set saved to AppleScript's text item delimiters
@@ -630,3 +692,4 @@ on panelPickNote(stepText)
 	if cardPickToday is not missing value then set onText to ((cardPickToday's isEnabled()) as boolean) as text
 	set testReport to testReport & "pick " & stepText & ": open=" & ((panelCard is not missing value) as text) & " kind=[" & cardKind & "] title=[" & cardTitle & "] ticked=[" & tickedText & "] asks=" & onText & " picker=" & ((cardPicker is not missing value) as text) & " rows=" & ((count of cardRows) as text) & " said=[" & saidText & "]" & linefeed
 end panelPickNote
+-- <<< drawing test only

@@ -107,9 +107,10 @@ cat $parts > "$joined" || { echo "build: could not join the source and the panel
   "NAME=$NAME" "EVERY=$EVERY" > "$stamped" || { echo "build: could not fill in the source" >&2; exit 1; }
 # osacompile signs what it makes and says so on stderr; its words are shown only when it fails.
 # With the tests joined, full-line comments are left out of what is compiled: the tests need the room, and comments
-# count towards the ceiling (measured Dec 17, 2026). A person's app keeps them.
+# count towards the ceiling (measured Dec 17, 2026). So is what only the drawing test uses (Dec 22, 2026): that test is
+# compiled by the self-test, on its own. A person's app keeps its comments.
 compile_from="$stamped"
-if [ "$WITH_TESTS" = 1 ]; then compile_from="$work/tray.compiled.applescript"; sed '/^[[:space:]]*--/d' "$stamped" > "$compile_from"; fi
+if [ "$WITH_TESTS" = 1 ]; then compile_from="$work/tray.compiled.applescript"; sed -e '/^-- >>> drawing test only$/,/^-- <<< drawing test only$/d' -e '/^[[:space:]]*--/d' "$stamped" > "$compile_from"; fi
 /usr/bin/osacompile -s -o "$work/$NAME.app" "$compile_from" 2>"$work/compile.err" \
   || { cat "$work/compile.err" >&2; echo "build: osacompile refused the source" >&2; exit 1; }
 compiled="$(wc -c < "$work/$NAME.app/Contents/Resources/Scripts/main.scpt" | tr -d ' ')"
