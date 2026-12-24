@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<!-- Made from CHANGELOG.md by a script; an edit here is undone by its next run. Change the markdown instead. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' file: data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Every version of the Runbook Tray, newest first, and what each one brought. Version 0.5.3 is the newest.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Runbook Tray">
+<meta property="og:title" content="Changelog · Runbook Tray">
+<meta property="og:description" content="Every version of the Runbook Tray, newest first, and what each one brought. Version 0.5.3 is the newest.">
+<meta property="og:url" content="https://drasticstatic.github.io/runbook-tray-public/changelog.html">
+<meta property="og:image" content="https://drasticstatic.github.io/runbook-tray-public/assets/tray-share-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>Changelog · Runbook Tray</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23800020'/%3E%3Cg fill='%23fbeef1'%3E%3Ccircle cx='9' cy='9.5' r='2.4'/%3E%3Crect x='13' y='8' width='12' height='3' rx='1.5'/%3E%3Ccircle cx='9' cy='16' r='2.4'/%3E%3Crect x='13' y='14.5' width='9' height='3' rx='1.5'/%3E%3Ccircle cx='9' cy='22.5' r='2.4'/%3E%3Crect x='13' y='21' width='6' height='3' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  /* The page wears the project's maroon. The drawing of the panel wears the panel's own colours, taken from
+     shells/applescript/panel.applescript, so it looks like the thing. */
+  :root {
+    color-scheme: light dark;
+    --ground: #fbf8f6; --ink: #1d1b26; --dim: #575466; --rule: #e7e0dc; --accent: #800020; --accent-ink: #ffffff;
+    --soft: #f4ebe9;
+    --p-ground: #ffffff; --p-ink: #1a1f2b; --p-dim: #5a6478; --p-faint: #98a2b3; --p-line: #e3e7ee;
+    --p-clocks: #f47230; --p-actions: #ee7fac; --p-good: #1f9d57; --p-off: #8792a6; --p-wash: 0.14;
+    --bar: rgba(246, 242, 240, 0.86); --bar-ink: #1d1b26; --desk: linear-gradient(160deg, #c9bfd6 0%, #e9d7cf 55%, #d8c7c0 100%);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #14141f; --ink: #f1ecef; --dim: #aaa8b9; --rule: #2a2a3c; --accent: #e8849b; --accent-ink: #14141f;
+      --soft: #221d2b;
+      --p-ground: #161a23; --p-ink: #e9ecf3; --p-dim: #9aa4b6; --p-faint: #667085; --p-line: #262c39;
+      --p-clocks: #e76624; --p-actions: #e24d8b; --p-good: #3fd08a; --p-off: #8b96aa; --p-wash: 0.24;
+      --bar: rgba(30, 30, 44, 0.86); --bar-ink: #eceaf2; --desk: linear-gradient(160deg, #2b2440 0%, #3a2433 55%, #1f2436 100%);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--ground); }
+  body { margin: 0; background: var(--ground); color: var(--ink);
+    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+  a { color: var(--accent); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+  a:hover { text-decoration-thickness: 2px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 64rem; margin: 0 auto; padding: 0 1.4rem; }
+
+  /* the two pages made from markdown */
+  .top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1.4rem; padding: 1.3rem 0; border-bottom: 1px solid var(--rule); font-size: 0.95rem; }
+  .top .home { margin-right: auto; font-weight: 650; color: var(--ink); text-decoration: none; }
+  .top [aria-current] { color: var(--ink); font-weight: 650; text-decoration: none; }
+  .intro { padding: 2.4rem 0 1.8rem; }
+  h1 { margin: 0; font-size: clamp(2rem, 4.6vw, 3rem); line-height: 1.08; letter-spacing: -0.025em; }
+  .intro p { color: var(--dim); max-width: 47rem; margin: 1rem 0 0; }
+  h2 { margin: 0 0 0.8rem; font-size: 1.5rem; letter-spacing: -0.01em; line-height: 1.25; }
+  h3 { margin: 2rem 0 0.5rem; font-size: 1.12rem; line-height: 1.3; }
+  h2, h3, article { scroll-margin-top: 1.2rem; }
+  p { margin: 0.8rem 0; }
+  ul, ol { margin: 0.8rem 0; padding-left: 1.3rem; }
+  li { margin: 0.45rem 0; }
+  li::marker { color: var(--dim); }
+  code { font: 0.86em/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--soft); padding: 0.08em 0.32em; border-radius: 4px; overflow-wrap: anywhere; }
+  pre { margin: 1rem 0; padding: 0.9rem 1rem; background: var(--soft); border-radius: 10px; overflow-x: auto; font-size: 0.92rem; }
+  pre code { padding: 0; background: none; overflow-wrap: normal; }
+  pre:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .table { margin: 1rem 0; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; line-height: 1.5; }
+  th, td { text-align: left; vertical-align: top; padding: 0.55rem 1rem 0.55rem 0; border-bottom: 1px solid var(--rule); }
+  th { color: var(--dim); font-weight: 600; }
+  footer { border-top: 1px solid var(--rule); padding: 1.6rem 0 3rem; color: var(--dim); font-size: 0.9rem; }
+  footer p { margin: 0.3rem 0; }
+
+  .index { list-style: none; margin: 0 0 2.6rem; padding: 0; border-top: 1px solid var(--rule); }
+  .index li { margin: 0; border-bottom: 1px solid var(--rule); }
+  .index a { display: grid; grid-template-columns: 4.6rem 7.6rem 1fr; gap: 0 1rem; padding: 0.5rem 0; color: var(--ink); text-decoration: none; }
+  .index small { display: block; font-size: 0.9rem; color: var(--dim); }
+  .index a:hover .what { text-decoration: underline; text-underline-offset: 0.18em; }
+  .index b { color: var(--accent); }
+  .index time { color: var(--dim); }
+  article { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0 2rem; padding: 2.2rem 0; border-top: 1px solid var(--rule); }
+  article header h2 { margin: 0; font-size: 1.7rem; }
+  article header p { margin: 0.15rem 0; color: var(--dim); font-size: 0.95rem; }
+  article header .now { color: var(--accent); font-weight: 650; }
+  article .notes { max-width: 47rem; }
+  article .notes > :first-child { margin-top: 0.2rem; }
+  .about { border-top: 1px solid var(--rule); padding: 2.2rem 0; }
+  .about > * { max-width: 47rem; }
+  @media (max-width: 720px) {
+    .index a { grid-template-columns: 4.2rem 1fr; }
+    .index .what { grid-column: 1 / -1; }
+    article { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
+  }
+
+  @media (max-width: 520px) {
+    body { font-size: 16px; }
+    .wrap { padding: 0 1.1rem; }
+    .top .home { flex-basis: 100%; }
+    pre { font-size: 0.85rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top" aria-label="Pages">
+    <a class="home" href="index.html">Runbook Tray</a>
+    <a href="guide.html">Guide</a>
+    <a href="changelog.html" aria-current="page">Changelog</a>
+    <a href="https://github.com/drasticstatic/runbook-tray-public/releases/download/v0.5.3/runbook-tray-0.5.3.zip">Download 0.5.3</a>
+    <a href="https://github.com/drasticstatic/runbook-tray-public">Source</a>
+  </nav>
+</div>
+<main class="wrap">
+<div class="intro">
+<h1>Changelog</h1>
+<p>Every version of the Runbook Tray, newest first. Each one is a pass of work: what it brought, in a sentence or two,
+then the details. A version's date is the day its pass reached the author's main line.</p>
+</div>
+<nav aria-label="Versions"><ol class="index">
+<li><a href="#v0-5-3"><b>0.5.3</b><time datetime="2026-12-22">Dec 22, 2026</time><span class="what">A row's whole line can be read<small>Dec 23: the inactivity clock on weekends and holidays</small><small>Dec 23: the inactivity clock on days that close early</small><small>Dec 23: a picture of the tray on the page</small><small>Dec 23: a guide and this changelog as pages</small></span></a></li>
+<li><a href="#v0-5-2"><b>0.5.2</b><time datetime="2026-12-17">Dec 17, 2026</time><span class="what">A help card, a demo tray, room in the app's source, and a tray that stays small on any Mac<small>Dec 21: a walkthrough of the inactivity clock</small></span></a></li>
+<li><a href="#v0-5-1"><b>0.5.1</b><time datetime="2026-12-14">Dec 14, 2026</time><span class="what">A truer page, a drawer you can try, and every version written down</span></a></li>
+<li><a href="#v0-5-0"><b>0.5.0</b><time datetime="2026-12-13">Dec 13, 2026</time><span class="what">One card to tick several rows, a walkthrough for a new Mac, and the first public copy</span></a></li>
+<li><a href="#v0-4-0"><b>0.4.0</b><time datetime="2026-12-12">Dec 12, 2026</time><span class="what">The panel</span></a></li>
+<li><a href="#v0-3-0"><b>0.3.0</b><time datetime="2026-12-11">Dec 11, 2026</time><span class="what">The button in parts, and lines that only tell</span></a></li>
+<li><a href="#v0-2-0"><b>0.2.0</b><time datetime="2026-12-11">Dec 11, 2026</time><span class="what">Two columns under one button, and a question before an entry runs</span></a></li>
+<li><a href="#v0-1-8"><b>0.1.8</b><time datetime="2026-12-08">Dec 8, 2026</time><span class="what">An entry's own picture</span></a></li>
+<li><a href="#v0-1-7"><b>0.1.7</b><time datetime="2026-12-05">Dec 5, 2026</time><span class="what">Tooltips, counts and the drawer from the menu</span></a></li>
+<li><a href="#v0-1-6"><b>0.1.6</b><time datetime="2026-12-04">Dec 4, 2026</time><span class="what">A repository of its own, the contract written down, and the drawer's first page</span></a></li>
+<li><a href="#v0-1-5"><b>0.1.5</b><time datetime="2026-11-17">Nov 17, 2026</time><span class="what">Fixtures for other shells</span></a></li>
+<li><a href="#v0-1-4"><b>0.1.4</b><time datetime="2026-11-16">Nov 16, 2026</time><span class="what">Families, and a changelog</span></a></li>
+<li><a href="#v0-1-3"><b>0.1.3</b><time datetime="2026-11-13">Nov 13, 2026</time><span class="what">Groups that fold, rows that are not counted, and <em>unknown</em></span></a></li>
+<li><a href="#v0-1-2"><b>0.1.2</b><time datetime="2026-11-13">Nov 13, 2026</time><span class="what">Memory part by part, and a record of each day</span></a></li>
+<li><a href="#v0-1-1"><b>0.1.1</b><time datetime="2026-11-13">Nov 13, 2026</time><span class="what">Notes for the next editor</span></a></li>
+<li><a href="#v0-1-0"><b>0.1.0</b><time datetime="2026-11-13">Nov 13, 2026</time><span class="what">Built, with nothing installed</span></a></li>
+<li><a href="#v0-0-1"><b>0.0.1</b><time datetime="2026-11-12">Nov 12, 2026</time><span class="what">Designed, not built</span></a></li>
+</ol></nav>
+<article id="v0-5-3">
+<header><h2>0.5.3</h2><p><time datetime="2026-12-22">Dec 22, 2026</time></p><p class="now">Current</p></header>
+<div class="notes">
+<p><strong>A row's whole line can be read.</strong> The contract is still version 5, with no new word.</p>
+<ul>
+<li><strong>No more "…" in the middle of a detail:</strong> the core cut every row's detail at 300 characters, before the app saw it.
+It keeps up to 4,000 now.</li>
+<li><strong>Tooltips in lines:</strong> a row's tooltip is its name and its whole detail, one part a line at the " · " joins, a long
+part broken near 90 characters. On the board, in the cards and in the one-column menu.</li>
+<li><strong>The card to tick shows a line whole:</strong> beneath the rows, the row you clicked or moved to, to select, with a <em>Copy</em>
+button. When there are more rows than the screen holds, the rows scroll and the rest stays in sight.</li>
+<li><strong>A click on a row of a group's card</strong> opens that card with the row shown and nothing ticked. It used to ask at once;
+the row's own two buttons still do. The question for one row shows its whole line.</li>
+<li><strong>For whoever changes the source:</strong> the app's script compiles to about 820 KB. The two tests that draw the app are
+compiled apart now, each without the other's code.</li>
+<li><strong>Dec 23, the inactivity clock on weekends and holidays:</strong> its walkthrough
+(<a href="https://github.com/drasticstatic/runbook-tray-public/blob/main/walkthroughs/INACTIVITY-CLOCK.md"><code>walkthroughs/INACTIVITY-CLOCK.md</code></a>) now says it as one rule: the clock never names a
+day you cannot trade on. Weekends it has stepped back from since its first version, on Dec 21. New is that a holiday
+the exchange lists counts as closed even when the market trades for part of that day, because those trades carry the
+next session's date. CME Group publishes the days; you type them into the clock's <code>closed</code> list, and renew it every year.</li>
+<li><strong>Dec 23, the inactivity clock on days that close early:</strong> the walkthrough's small clock takes a <code>short</code> list beside
+<code>closed</code>. It names the full session before a short day, and shows the short day itself only as the last chance.</li>
+<li><strong>Where those rules live:</strong> in the walkthrough and its small clock, not in the tray. The core and the app did not change
+for them and know no calendar: they show the days your own check counts. The clocks on the author's Mac follow the
+same rules in the author's own check, which is not in this package. The demo counts plain days, and its page now
+says so.</li>
+<li><strong>Dec 23, a picture of the tray on the page:</strong> the demo tray, open, near the top, and a card with it for a link's
+preview. Both are drawn from the demo's made-up rows; neither is a photograph of a screen.</li>
+<li><strong>Dec 23, a guide and this changelog as pages</strong> (after the release, so they are in this repository and not in the 0.5.3
+zip): <a href="guide.html"><code>guide.html</code></a> and <a href="changelog.html"><code>changelog.html</code></a>, both linked from the front page. A script makes
+them from <a href="guide.html"><code>walkthroughs/GETTING-STARTED.md</code></a> and from this file, which stay the
+originals. The walkthrough's line on day files now says that the newest 366 are kept, as they have been since 0.5.2.</li>
+</ul>
+</div>
+</article>
+<article id="v0-5-2">
+<header><h2>0.5.2</h2><p><time datetime="2026-12-17">Dec 17, 2026</time></p><p>Published</p></header>
+<div class="notes">
+<p><strong>A help card, a demo tray, room in the app's source, and a tray that stays small on any Mac.</strong> The contract is still
+version 5: what is new sits beside <code>menu.json</code>, not in it.</p>
+<ul>
+<li><strong>About and help…</strong> in the menu: what the button's parts and the rows mean, the version and the contract version,
+where your config and the docs are, and what the tray writes on your disk, with its caps. Its yes is <em>Try the demo
+tray</em>. The helper writes its words into <code>about.json</code>, beside <code>menu.json</code>.</li>
+<li><strong>The demo tray</strong> (<code>examples/demo/</code>): made-up rows and every part of the panel (a group with its own part of the
+button, rows to tick, a question, a notice, an offer, lines to read, a family), in an app, a state folder and a folder
+of its own. It never touches your own tray. Start it from the package with <code>sh examples/demo/start-demo.sh</code>, or from
+the help card.</li>
+<li><strong>What the tray writes stays small:</strong> the day files keep the newest 366, the log turns over at 256 KB, and the build
+keeps five earlier apps. The README's <em>Footprint</em> has the numbers.</li>
+<li><strong>Room in the app's source:</strong> the self-test's and the drawing test's code (632 lines) moved into
+<code>shells/applescript/selftest.applescript</code>, joined only for the tests. The app's script compiles to about 760 KB, far
+from where the compiler stops (about 945 KB, measured); the build refuses past 900 KB and says why.</li>
+<li><strong>Temp folders:</strong> the build and <code>make-demo.py</code> remove theirs after a finished run, and say so.</li>
+<li><strong>Dec 21, a walkthrough of the inactivity clock</strong> (words only, after the release, so it is in this repository and not in the 0.5.2 zip):
+<a href="https://github.com/drasticstatic/runbook-tray-public/blob/main/walkthroughs/INACTIVITY-CLOCK.md"><code>walkthroughs/INACTIVITY-CLOCK.md</code></a>, how the author's clock for trading accounts
+that close when they sit idle works, with a small one to make yourself.</li>
+</ul>
+</div>
+</article>
+<article id="v0-5-1">
+<header><h2>0.5.1</h2><p><time datetime="2026-12-14">Dec 14, 2026</time></p><p>Published</p></header>
+<div class="notes">
+<p><strong>A truer page, a drawer you can try, and every version written down.</strong> Nothing in the tray's behaviour changed; the
+contract is still version 5.</p>
+<ul>
+<li><strong>The page:</strong> rewritten in plain sentences, with one first step. The author's screen recording is in its first
+screen as a still kept in this repository, so the page asks nothing of YouTube until you choose to watch.</li>
+<li><strong>The first tray, drawn as its panel looks:</strong> the button, the board with its two columns and the colours under the
+pointer, from the example config only, moving gently unless your system asks for less motion.</li>
+<li><strong>The drawer, to try:</strong> <code>shells/drawer/demo/</code> is the drawer with the first tray's menu, rendered once at a fixed
+time. Its buttons say what they would run, and run nothing. It works from the page and from the unzipped package.</li>
+<li><strong>The drawer, general:</strong> an empty tab says how to fill it; a demo can say what each button would run.</li>
+<li><strong>This changelog:</strong> every pass since the first design has a version and an entry, in the shape above.</li>
+</ul>
+</div>
+</article>
+<article id="v0-5-0">
+<header><h2>0.5.0</h2><p><time datetime="2026-12-13">Dec 13, 2026</time></p><p>Published, the first public copy</p></header>
+<div class="notes">
+<p><strong>One card to tick several rows, a walkthrough for a new Mac, and the first public copy.</strong> Contract version 5. The
+first version with a number of its own and a zip.</p>
+<ul>
+<li><strong>Dec 12, the picker:</strong> an entry whose <code>each</code> has <code>pick</code> opens a card of its group's rows, soonest first, each with a
+tick; a click or Return ticks a row; one question for all of them, and one <code>act ID --row A --row B --date DAY</code>.</li>
+<li><strong>Dec 12, soonest first:</strong> the one-column drawer of rows with days left is always soonest first, and keeps its
+colours.</li>
+<li><strong>Dec 12, the walkthrough:</strong> <code>walkthroughs/GETTING-STARTED.md</code> and the first tray example, which holds nothing of
+anyone's.</li>
+<li><strong>Dec 13, the first public copy:</strong> this repository, the procedure (<code>SOP-IT-100</code>), the page, the MIT licence, a
+version number (<code>--version</code>) and a zip of exactly these files. Self-test: 562 checks in a public copy.</li>
+</ul>
+</div>
+</article>
+<article id="v0-4-0">
+<header><h2>0.4.0</h2><p><time datetime="2026-12-12">Dec 12, 2026</time></p><p>Notes only</p></header>
+<div class="notes">
+<p><strong>The panel.</strong> Contract version 4.</p>
+<ul>
+<li><strong>The board in a panel of its own</strong> (<code>"board": "panel"</code>): it stays open until a click outside, Escape or a second
+click on the button; a row that can be chosen is lit in its kind's colour under the pointer and the keys; a group's
+rows, a question, a notice and an offer are cards in the middle of the screen.</li>
+<li><strong>An entry on each row of a group</strong> (<code>each</code>): every row gets its own buttons, which ask first, naming the row and
+the day, then call <code>act ID --row NAME --date DAY</code>.</li>
+<li><strong>What is known of each row</strong> (<code>facts</code>): a few words beside a row, and no buttons on a row the entry is not for.</li>
+<li><strong>Two orders</strong> for a card of rows with days left: as the check printed them, or soonest first, remembered.</li>
+<li><strong>Quiet rows:</strong> in the one-column menu a row that only tells is no longer lit as if it could be chosen.</li>
+</ul>
+</div>
+</article>
+<article id="v0-3-0">
+<header><h2>0.3.0</h2><p><time datetime="2026-12-11">Dec 11, 2026</time></p><p>Notes only</p></header>
+<div class="notes">
+<p><strong>The button in parts, and lines that only tell.</strong> Contract version 3.</p>
+<ul>
+<li><strong>The button in parts</strong> (<code>bar.segments</code>): a group with <code>"bar": true</code> gets its own picture and count on the button.</li>
+<li><strong>Notes</strong> (<code>kind: "note"</code>): lines to read, never counted, never clickable.</li>
+<li><strong>A notice in place of a question, and an offer</strong> (from a feed): an entry may only tell; an offer is asked once,
+unasked, with no answer on Return.</li>
+<li><strong>Titles that read on a dark menu</strong>, and whole rows that take the click.</li>
+<li><strong>An entry's own opener</strong> (<code>open_with</code>) and today's date in any form (<code>{date:%Y%m%d}</code>).</li>
+<li><strong>Proof that old configs are untouched:</strong> digests of the menus earlier versions wrote, compared on every self-test.</li>
+</ul>
+</div>
+</article>
+<article id="v0-2-0">
+<header><h2>0.2.0</h2><p><time datetime="2026-12-11">Dec 11, 2026</time></p><p>Notes only</p></header>
+<div class="notes">
+<p><strong>Two columns under one button, and a question before an entry runs.</strong> Contract version 2. Built on Dec 8.</p>
+<ul>
+<li><strong>The wide layout</strong> (<code>"layout": "wide"</code>): what the config names on the left, the rest on the right; the button shows
+the left side's short text before the picture and the count. <code>"classic"</code> is the one word back.</li>
+<li><strong>A question first</strong> (<code>confirm</code>): a title, a few lines, the yes word, and one line to copy.</li>
+<li><strong>Whole lines:</strong> an entry's last line is kept up to 300 characters.</li>
+<li><strong>A drawing test</strong> that builds every menu with nothing on screen.</li>
+</ul>
+</div>
+</article>
+<article id="v0-1-8">
+<header><h2>0.1.8</h2><p><time datetime="2026-12-08">Dec 8, 2026</time></p><p>Notes only</p></header>
+<div class="notes">
+<p><strong>An entry's own picture.</strong> <code>"symbol"</code> on an entry names an SF Symbol, say a pause sign, in place of the play sign.</p>
+</div>
+</article>
+<article id="v0-1-7">
+<header><h2>0.1.7</h2><p><time datetime="2026-12-05">Dec 5, 2026</time></p><p>Notes only</p></header>
+<div class="notes">
+<p><strong>Tooltips, counts and the drawer from the menu.</strong> A trimmed detail is whole in its tooltip; section headings carry a
+count; a row with a deadline wears a dot in its state's colour. "Open the drawer" from the menu, and a timeline of
+deadlines in the drawer.</p>
+</div>
+</article>
+<article id="v0-1-6">
+<header><h2>0.1.6</h2><p><time datetime="2026-12-04">Dec 4, 2026</time></p><p>Notes only</p></header>
+<div class="notes">
+<p><strong>A repository of its own, the contract written down, and the drawer's first page.</strong></p>
+<ul>
+<li><strong>Its own repository</strong>, with its history; <code>menu.json</code> and <code>act ID</code> written down as the contract, version 1.</li>
+<li><strong>Row details as subtitles</strong> in the menu, and deadlines in the titles of a group of them.</li>
+<li><strong>The drawer:</strong> a web page drawn from <code>menu.json</code>, with six tabs and a side pane, light and dark, read only.</li>
+</ul>
+</div>
+</article>
+<article id="v0-1-5">
+<header><h2>0.1.5</h2><p><time datetime="2026-11-17">Nov 17, 2026</time></p><p>Notes only</p></header>
+<div class="notes">
+<p><strong>Fixtures for other shells.</strong> The self-test can write its made-up menus for another shell's own tests, and run that
+shell's self-test on them.</p>
+</div>
+</article>
+<article id="v0-1-4">
+<header><h2>0.1.4</h2><p><time datetime="2026-11-16">Nov 16, 2026</time></p><p>Notes only</p></header>
+<div class="notes">
+<p><strong>Families, and a changelog.</strong> Rows of one group with the same <code>family</code> fold one level further in, as <code>Name (n)</code>. A
+changelog written back from the history, and a proposed design for shells on macOS, Windows and Linux around the same
+core.</p>
+</div>
+</article>
+<article id="v0-1-3">
+<header><h2>0.1.3</h2><p><time datetime="2026-11-13">Nov 13, 2026</time></p><p>Notes only</p></header>
+<div class="notes">
+<p><strong>Groups that fold, rows that are not counted, and <em>unknown</em>.</strong> <code>"fold"</code> puts a group's rows in a submenu under one row
+with their worst state; <code>"counted": false</code> shows a row without raising the mark; a fifth state, <code>unknown</code>, for what a
+check cannot tell from where it runs.</p>
+</div>
+</article>
+<article id="v0-1-2">
+<header><h2>0.1.2</h2><p><time datetime="2026-11-13">Nov 13, 2026</time></p><p>Notes only</p></header>
+<div class="notes">
+<p><strong>Memory part by part, and a record of each day.</strong> Memory split into its parts with the kernel's own pressure level,
+in three hues checked for colour-blind readers; one line a minute kept for each day. Not added, on purpose: a button
+that "frees" memory.</p>
+</div>
+</article>
+<article id="v0-1-1">
+<header><h2>0.1.1</h2><p><time datetime="2026-11-13">Nov 13, 2026</time></p><p>Notes only</p></header>
+<div class="notes">
+<p><strong>Notes for the next editor:</strong> what to know before editing the app's AppleScript source.</p>
+</div>
+</article>
+<article id="v0-1-0">
+<header><h2>0.1.0</h2><p><time datetime="2026-11-13">Nov 13, 2026</time></p><p>Notes only</p></header>
+<div class="notes">
+<p><strong>Built, with nothing installed.</strong> The first working tray: an AppleScript app in the menu bar that draws what a Python
+helper (standard library only) decides. A mark for each scheduled job, your own checks, the Mac's meters, the last
+hour of memory, and entries that run a script or open a page. Built with <code>osacompile</code>, <code>plutil</code> and <code>codesign</code>; it starts
+nothing and adds nothing to Login Items. The doctor checks a config and runs nothing. Self-test: 182 checks.</p>
+</div>
+</article>
+<article id="v0-0-1">
+<header><h2>0.0.1</h2><p><time datetime="2026-11-12">Nov 12, 2026</time></p><p>Notes only</p></header>
+<div class="notes">
+<p><strong>Designed, not built.</strong> A sketch of a menu-bar item with a mark for each scheduled job and a few buttons, the
+Shortcuts route as another way, and a Windows counterpart for later. No code.</p>
+</div>
+</article>
+<section class="about">
+<h2 id="what-this-changelog-covers-and-what-it-does-not">What this changelog covers, and what it does not</h2>
+<ul>
+<li><strong>It covers</strong> the tray itself: the core (<code>core/runbook-tray.py</code>), the app's source and its build, the contract
+(<code>menu.json</code> and <code>act</code>), the drawer, the examples, the walkthrough and the procedure.</li>
+<li><strong>It does not cover</strong> the author's own scripts and settings, which the tray only runs and which never travel here,
+and it is not a manual: the walkthrough and the procedure are that.</li>
+</ul>
+</section>
+<section class="about">
+<h2 id="how-versions-are-numbered">How versions are numbered</h2>
+<p><code>0.&lt;contract&gt;.&lt;n&gt;</code>. The middle number is the newest <code>menu.json</code> version the core can write
+(<a href="https://github.com/drasticstatic/runbook-tray-public/blob/main/CONTRACT.md"><code>CONTRACT.md</code></a>); the last counts the passes since, which leave the contract alone. It starts at 0
+because the tray is promised to no one yet. <code>python3 -I core/runbook-tray.py --version</code> prints it.</p>
+<p>The tray had no version numbers until 0.5.0. <strong>The versions before it were given afterwards, on Dec 14, 2026,</strong> one for
+each pass, by the rule above. 0.5.0 was published before that, so it gathers the three passes that led to the first
+public copy.</p>
+</section>
+<section class="about">
+<h2 id="where-each-versions-files-are">Where each version's files are</h2>
+<div class="table"><table>
+<thead><tr><th>Versions</th><th>In this repository</th></tr></thead>
+<tbody>
+<tr><td>0.5.0 and later</td><td>The source, at the tag <code>vX.Y.Z</code>, and a zip on that version's <a href="https://github.com/drasticstatic/runbook-tray-public/releases">release</a></td></tr>
+<tr><td>0.0.1 to 0.4.0</td><td><strong>Notes only.</strong> Their source was never published in this repository, and will not be. Each one's tag holds a single file with its notes</td></tr>
+</tbody></table></div>
+</section>
+<section class="about">
+<h2 id="what-the-tray-can-do-today-053">What the tray can do today (0.5.3)</h2>
+<ul>
+<li><strong>One column</strong> (<code>"layout": "classic"</code>, the default): an ordinary Mac menu with the result line, your groups and their
+rows, your entries, <em>Refresh now</em> and <em>Quit</em>.</li>
+<li><strong>Two columns under one button</strong> (<code>"layout": "wide"</code>), and <strong>a panel</strong> (<code>"board": "panel"</code>) that stays open, with a
+colour for each kind of row under the pointer and the keys, and cards in the middle of the screen.</li>
+<li><strong>The button in parts</strong>, a group with its own part of the menu-bar button and its own count.</li>
+<li><strong>Entries that ask first</strong> (<code>confirm</code>), <strong>only tell</strong> (<code>notice</code>) or <strong>offer once</strong> (<code>offer</code>), and <strong>notes</strong>, lines
+that are never counted.</li>
+<li><strong>An entry on each row of a group</strong> (<code>each</code>) and <strong>one card to tick several rows</strong> (<code>pick</code>).</li>
+<li><strong>This Mac's own section</strong> (<code>"machine": true</code>): memory, swap, processor, disk, the last hour of memory.</li>
+<li><strong>The drawer</strong>, a web page drawn from the same <code>menu.json</code>, read only: <a href="shells/drawer/demo/index.html">try it with the first tray</a>.</li>
+<li><strong>About and help…</strong> in the menu: what each part means, the version, where the config and the docs are, and what the
+tray writes on the disk.</li>
+<li><strong>The demo tray</strong> (<code>sh examples/demo/start-demo.sh</code>, or <em>Try the demo tray</em> in the help card): made-up rows and every
+part of the panel, in an app and folders of its own.</li>
+</ul>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Runbook Tray 0.5.3 · MIT · this page is made from <a href="https://github.com/drasticstatic/runbook-tray-public/blob/main/CHANGELOG.md">CHANGELOG.md</a>, the original.</p>
+    <p>It has no script and asks for nothing from any other address.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -60,11 +60,23 @@ public copy.
   the row's own two buttons still do. The question for one row shows its whole line.
 - **For whoever changes the source:** the app's script compiles to about 820 KB. The two tests that draw the app are
   compiled apart now, each without the other's code.
+- **Dec 23, the inactivity clock on weekends and holidays:** its walkthrough
+  ([`walkthroughs/INACTIVITY-CLOCK.md`](walkthroughs/INACTIVITY-CLOCK.md)) now says it as one rule: the clock never names a
+  day you cannot trade on. Weekends it has stepped back from since its first version, on Dec 21. New is that a holiday
+  the exchange lists counts as closed even when the market trades for part of that day, because those trades carry the
+  next session's date. CME Group publishes the days; you type them into the clock's `closed` list, and renew it every year.
+- **Dec 23, the inactivity clock on days that close early:** the walkthrough's small clock takes a `short` list beside
+  `closed`. It names the full session before a short day, and shows the short day itself only as the last chance.
+- **Where those rules live:** in the walkthrough and its small clock, not in the tray. The core and the app did not change
+  for them and know no calendar: they show the days your own check counts. The clocks on the author's Mac follow the
+  same rules in the author's own check, which is not in this package. The demo counts plain days, and its page now
+  says so.
 - **Dec 23, a picture of the tray on the page:** the demo tray, open, near the top, and a card with it for a link's
   preview. Both are drawn from the demo's made-up rows; neither is a photograph of a screen.
-- **Dec 23, the walkthrough of the clock** ([`walkthroughs/INACTIVITY-CLOCK.md`](walkthroughs/INACTIVITY-CLOCK.md)) says
-  how to treat days with no session and days that close early, and where the list of them comes from. Its small clock
-  takes a `short` list beside `closed`.
+- **Dec 23, a guide and this changelog as pages** (after the release, so they are in this repository and not in the 0.5.3
+  zip): [`guide.html`](guide.html) and [`changelog.html`](changelog.html), both linked from the front page. A script makes
+  them from [`walkthroughs/GETTING-STARTED.md`](walkthroughs/GETTING-STARTED.md) and from this file, which stay the
+  originals. The walkthrough's line on day files now says that the newest 366 are kept, as they have been since 0.5.2.
 
 ## v0.5.2 · 2026-12-17 · Published
 
@@ -84,7 +96,7 @@ version 5: what is new sits beside `menu.json`, not in it.
   `shells/applescript/selftest.applescript`, joined only for the tests. The app's script compiles to about 760 KB, far
   from where the compiler stops (about 945 KB, measured); the build refuses past 900 KB and says why.
 - **Temp folders:** the build and `make-demo.py` remove theirs after a finished run, and say so.
-- **Dec 21, a walkthrough** (words only, after the release, so it is in this repository and not in the 0.5.2 zip):
+- **Dec 21, a walkthrough of the inactivity clock** (words only, after the release, so it is in this repository and not in the 0.5.2 zip):
   [`walkthroughs/INACTIVITY-CLOCK.md`](walkthroughs/INACTIVITY-CLOCK.md), how the author's clock for trading accounts
   that close when they sit idle works, with a small one to make yourself.
 

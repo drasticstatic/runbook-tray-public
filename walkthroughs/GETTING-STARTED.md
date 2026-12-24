@@ -1,7 +1,8 @@
 # Getting started with the Runbook Tray
 
 *A walkthrough for someone who has a Mac, has never seen this tray, and may not write code. Written Dec 12, 2026
-for version 0.5.0 of the tray, and still true of 0.5.1 (`python3 -I core/runbook-tray.py --version`).*
+for version 0.5.0 of the tray. The first tray's six steps were run again as text on Dec 23, 2026, on version 0.5.3
+(`python3 -I core/runbook-tray.py --version` prints yours).*
 
 **The same ground as a procedure:** [`SOP-IT-100`](SOP-IT-100-install-the-runbook-tray.md) has numbered steps, each with
 what you should see, plus what "done" looks like, how to undo it and what to do when a step fails. This page is the
@@ -291,7 +292,7 @@ it in the left column. `"layout": "classic"` is the one word back.
 
 Other config words: `"machine": true` adds the Mac's own section (memory, swap, processor, disk and the apps holding
 the most memory; it reads `sysctl`, `vm_stat`, `top` and `ps`, names apps only, and keeps six hours of samples plus
-one line a minute in `days/<date>.csv`, which nothing removes). `"stale_after_seconds"` says when the menu looks old.
+one line a minute in `days/<date>.csv`, the newest 366 days of them). `"stale_after_seconds"` says when the menu looks old.
 `"status": {"fold": ["Group name"]}` folds a long group into a submenu.
 
 ### A row with its own buttons

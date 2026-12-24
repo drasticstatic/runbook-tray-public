@@ -25,7 +25,7 @@
 2. <img src="assets/icons/shield-check.svg" width="16" height="16" alt=""> **What it is not.** It has no account, no sign-in and no server, and it sends nothing anywhere. It changes nothing by itself: it runs only what your config file names.
 3. <img src="assets/icons/wrench.svg" width="16" height="16" alt=""> **How it is made.** You build it on your own Mac from this folder, with what macOS ships (AppleScript, `osacompile`, `codesign`) and Python 3's standard library. No Xcode, nothing downloaded, nothing installed.
 4. <img src="assets/icons/door-open.svg" width="16" height="16" alt=""> **Start here.** [`walkthroughs/GETTING-STARTED.md`](walkthroughs/GETTING-STARTED.md) gives you a first tray in ten minutes, as text first. [`SOP-IT-100`](walkthroughs/SOP-IT-100-install-the-runbook-tray.md) is the same ground as numbered steps you can check, undo and fix.
-5. <img src="assets/icons/eye.svg" width="16" height="16" alt=""> **See it first.** [A screen recording by the author](https://youtu.be/s1MCuE3hsw8) (YouTube), [the project's page](https://drasticstatic.github.io/runbook-tray-public/), and [the drawer to try](shells/drawer/demo/index.html), the desktop app to come, with the first tray in it.
+5. <img src="assets/icons/eye.svg" width="16" height="16" alt=""> **See it first.** [A screen recording by the author](https://youtu.be/s1MCuE3hsw8) (YouTube), [the project's page](https://drasticstatic.github.io/runbook-tray-public/) with its [guide](https://drasticstatic.github.io/runbook-tray-public/guide.html) and [changelog](https://drasticstatic.github.io/runbook-tray-public/changelog.html), and [the drawer to try](shells/drawer/demo/index.html), the desktop app to come, with the first tray in it.
 
 ## <img src="assets/icons/list-checks.svg" width="24" height="24" alt=""> A first look, in four lines
 
@@ -50,7 +50,7 @@ build would do, writing nothing. The walkthrough takes it from there.
 | [`CONTRACT.md`](CONTRACT.md) | `menu.json` and `act ID`: the one interface between the core and any app that draws it |
 | [`shells/drawer/`](shells/drawer/) | The drawer, a web page drawn from the same menu: what the desktop app will feel like. [`demo/`](shells/drawer/demo/index.html) has the first tray in it; it only reads |
 | [`CHANGELOG.md`](CHANGELOG.md) | Every version, newest first, back to the first design; each has a [release](https://github.com/drasticstatic/runbook-tray-public/releases) |
-| [`index.html`](index.html), [`assets/`](assets/) | The project's page, the banner, the icons, a picture of the demo tray and a still of the author's recording |
+| [`index.html`](index.html), [`guide.html`](guide.html), [`changelog.html`](changelog.html), [`assets/`](assets/) | The project's page, with `GETTING-STARTED.md` and `CHANGELOG.md` as pages beside it (made from those two files, which are the originals), the banner, the icons, a picture of the demo tray and a still of the author's recording |
 
 ## <img src="assets/icons/lock.svg" width="24" height="24" alt=""> What it keeps to
 
